@@ -1479,12 +1479,13 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
     <div class="switch-row"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar, la nota es narrativa.</span></div><input type="checkbox" id="nv-operativa"></div>
     <div class="field" style="margin-top:10px;">
       <label>Texto</label>
-      <div class="notas-toolbar"><button type="button" id="nv-btn-foto">📷 Insertar foto</button><button type="button" id="nv-btn-punto">📍 Insertar punto</button></div>
+      <div class="notas-toolbar"><button type="button" id="nv-btn-camara">📷 Tomar foto</button><button type="button" id="nv-btn-foto">🖼 De la galería</button><button type="button" id="nv-btn-punto">📍 Insertar punto</button></div>
       <textarea id="nv-texto" spellcheck="true" style="min-height:150px;" placeholder="Relato, observaciones, hechos del día..."></textarea>
-      <span class="campo-ayuda">La foto queda citada en el texto como [📷1]; al tocar la cita se abre la foto. «📍 Insertar punto» te lleva al mapa para tocar un lugar; el punto queda en el texto, donde estaba el cursor, con sus coordenadas, y al tocarlo se abre en el mapa.</span>
+      <span class="campo-ayuda">«📷 Tomar foto» abre la cámara del teléfono y la foto se inserta al instante; «🖼 De la galería» permite elegir fotos ya guardadas. La foto queda citada en el texto como [📷1]; al tocar la cita se abre la foto. «📍 Insertar punto» te lleva al mapa para tocar un lugar; el punto queda en el texto, donde estaba el cursor, con sus coordenadas, y al tocarlo se abre en el mapa.</span>
     </div>
     <div class="nv-fotos" id="nv-fotos"></div>
     <input type="file" id="nv-input-foto" accept="image/*" multiple style="display:none;">
+    <input type="file" id="nv-input-camara" accept="image/*" capture="environment" style="display:none;">
     <button type="button" class="btnfull btn-primary" id="nv-guardar">💾 Guardar nota</button>
     <button type="button" class="btnfull btn-secondary" id="nv-borrar" style="display:none; margin-bottom:0;">🗑 Borrar nota</button>
   </div>
@@ -4126,7 +4127,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-11-22 · v2.98";
+var APP_BUILD = "2026-11-29 · v2.99";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -6788,7 +6789,9 @@ document.getElementById("nv-btn-punto").addEventListener("click", function(){
   }
 });
 document.getElementById("nv-btn-foto").addEventListener("click", function(){ document.getElementById("nv-input-foto").click(); });
-document.getElementById("nv-input-foto").addEventListener("change", function(){
+document.getElementById("nv-btn-camara").addEventListener("click", function(){ document.getElementById("nv-input-camara").click(); });   // v2.99: cámara directa
+["nv-input-foto","nv-input-camara"].forEach(function(idInput){
+document.getElementById(idInput).addEventListener("change", function(){
   var files = Array.prototype.slice.call(this.files || []); this.value = "";
   var e = notaViajeEdit; if(!e || !files.length) return;
   toast("Procesando foto...");
@@ -6807,6 +6810,7 @@ document.getElementById("nv-input-foto").addEventListener("change", function(){
       }).catch(function(){ toast("No se pudo procesar "+file.name); });
     });
   });
+});
 });
 function cerrarNotaViaje(descartar){
   var e = notaViajeEdit;
