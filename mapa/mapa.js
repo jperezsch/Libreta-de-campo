@@ -3168,7 +3168,7 @@ function renderAsociado(s) {
 function refrescarUI() {
   renderGestor();
   var v = LC && LC.state.currentView;
-  if (v === "sesion") renderAsociado(LC.sesionEnPantalla());
+  if (v === "lista") renderAsociado(LC.sesionEnPantalla());   // v2.101: «Mapa asociado» vive en Gestión de sesiones (Registros)
 }
 
 /* ---------- v2.79: buscador de topónimos y coordenadas decimales ----------
