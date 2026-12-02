@@ -200,6 +200,10 @@ html[data-tema="noche"] .campo-proximo b{color:var(--verde);}
 .narr-sesion-titulo{flex:1; min-width:0; font-weight:800; font-size:1.16rem; line-height:1.3; color:var(--verde-osc); overflow-wrap:anywhere; padding-top:4px;}
 .narr-sesion-acciones{display:flex; flex-direction:column; align-items:stretch; gap:6px; flex-shrink:0;}
 .narr-sesion-acciones button{text-align:center;}
+.btn-nuevo-reg{font-size:1rem; font-weight:800; padding:10px 16px; min-height:46px; border-radius:14px; border:none; background:var(--verde); color:#fff; box-shadow:0 3px 9px rgba(45,95,63,.45); cursor:pointer; white-space:nowrap;}
+.btn-nuevo-reg:active{filter:brightness(.92); transform:translateY(1px);}
+.btn-activar-ses{font-size:.8rem; padding:6px 11px; min-height:34px; border-radius:14px; border:1.5px solid var(--verde); background:var(--card); color:var(--verde-osc); cursor:pointer; white-space:nowrap; font-weight:600;}
+html[data-tema="noche"] .btn-activar-ses{color:var(--verde);}
 .btn-finalizar-sesion-inline{font-size:.76rem; padding:5px 10px; border-radius:12px; border:1.5px solid var(--ambar); background:var(--card); color:var(--ambar-osc); cursor:pointer; white-space:nowrap; font-weight:700;}
 .btn-restaurar-orden{font-size:.76rem; padding:5px 10px; border-radius:12px; border:1.5px solid var(--borde); background:var(--card); color:var(--texto-sec); cursor:pointer; white-space:nowrap;}
 .reg-handle{display:flex; align-items:center; justify-content:center; width:34px; min-width:34px; font-size:1.3rem; color:var(--texto-sec); touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; border-radius:8px; background:var(--borde);}
@@ -251,6 +255,14 @@ html[data-tema="noche"] .campo-proximo b{color:var(--verde);}
 .narr-foto-nav.next{right:10px;}
 .narr-foto-nav:active{background:rgba(0,0,0,.7);}
 .narr-foto-contador{position:absolute; top:8px; left:8px; background:rgba(0,0,0,.5); color:#fff; font-size:.72rem; padding:3px 9px; border-radius:10px;}
+.modal-video-bg{align-items:center; background:rgba(0,0,0,.88);}
+.video-inner{position:relative; width:100%; max-width:640px; padding:44px 8px 14px; display:flex; flex-direction:column; gap:8px;}
+.video-inner video{width:100%; max-height:70vh; background:#000; border-radius:8px;}
+.video-tit{color:#fff; font-weight:700; text-align:center; font-size:.95rem;}
+.video-aparte{color:#cfe6d6; text-align:center; font-size:.85rem; padding:6px;}
+.cons-videos{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 4px;}
+.btn-video{border:1px solid var(--borde); background:var(--card); color:var(--texto); border-radius:10px; padding:10px 14px; font-size:.95rem; font-weight:700; min-height:44px; cursor:pointer;}
+.btn-video small{font-weight:400; color:var(--texto-sec);}
 .narr-foto-x{position:absolute; top:6px; right:6px; z-index:4; width:30px; height:30px; padding:0; border-radius:50%; border:none; background:rgba(0,0,0,.5); color:#fff; font-size:.95rem; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer;}
 .narr-foto-x:active{background:rgba(0,0,0,.75);}
 .narr-foto-hd{position:absolute; left:8px; bottom:8px; z-index:4; display:none; align-items:center; gap:5px; padding:5px 10px; border-radius:14px; border:1px solid rgba(255,255,255,.6); background:rgba(0,0,0,.55); color:#fff; font-size:.74rem; font-weight:800; cursor:pointer;}
@@ -729,7 +741,7 @@ body.modo-visor{padding-top:56px;}
 #barra-visor button.bv-imp{background:#fff; color:#1f3a5f; font-weight:800;}
 body.modo-visor .navbtn[data-s="form"], body.modo-visor .navbtn[data-s="exportar"], body.modo-visor .navbtn[data-s="config"]{display:none;}
 body.modo-visor .solo-edicion, body.modo-visor .btn-icon-danger, body.modo-visor .reg-handle, body.modo-visor #btn-modo-reordenar,
-body.modo-visor .btn-finalizar-sesion-inline, body.modo-visor #btn-nueva-salida, body.modo-visor #btn-editar-sesion,
+body.modo-visor .btn-nuevo-reg, body.modo-visor .btn-activar-ses, body.modo-visor .btn-finalizar-sesion-inline, body.modo-visor #btn-nueva-salida, body.modo-visor #btn-editar-sesion,
 body.modo-visor #btn-reactivar-sesion, body.modo-visor #btn-guardar-sesion, body.modo-visor #btn-descartar-sesion-nueva, body.modo-visor #btn-borrar-sesion,
 body.modo-visor .btn-restaurar-orden, body.modo-visor #btn-consulta-editar,
 body.modo-visor [data-vj-acc="activar"], body.modo-visor [data-vj-acc="nota"], body.modo-visor #btn-bit-nota,
@@ -855,7 +867,7 @@ details.cfg-bloque[open] > summary{border-bottom:1px solid var(--borde); margin-
 .version-info{font-size:.82rem;}
 /* modo "Consultar respaldo": sin acciones de edición en los menús ni en las herramientas de Registros */
 body.modo-visor #btn-seleccionar, body.modo-visor #det-proyectos, body.modo-visor .btn-menu-sesion, body.modo-visor #registros-avisos, body.modo-visor #selbar,
-body.modo-visor .rc-b[data-rc-acc="mover"], body.modo-visor .rc-b[data-rc-acc="borrar"]{display:none !important;}
+body.modo-visor .rc-b[data-rc-acc="mover"], body.modo-visor .rc-b[data-rc-acc="unir"], body.modo-visor .rc-b[data-rc-acc="borrar"]{display:none !important;}
 
 /* v2.69 · Registros: registros subordinados a su sesión, íconos por tipo, Gestión de proyectos */
 .sesion-regs{margin:0 0 12px 14px; padding:2px 0 0 10px; border-left:4px solid var(--verde);}
@@ -1070,8 +1082,8 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
         <div class="field"><label class="dg-subtitulo dg-sub-tipo">🏷️ Tipo de registro</label>
           <div class="tipo-botones" id="tipo-botones">
             <button type="button" class="tipo-btn" data-tipo="coleccion">🧪 Recolección</button>
-            <button type="button" class="tipo-btn" data-tipo="observacion">👁 Observación</button>
             <button type="button" class="tipo-btn" data-tipo="nota">📝 Nota general</button>
+            <button type="button" class="tipo-btn" data-tipo="observacion">👁 Observación</button>
             <button type="button" class="tipo-btn" data-tipo="medicion">📏 Medición</button>
           </div>
           <select id="f-tipo" style="display:none;" aria-hidden="true" tabindex="-1">
@@ -1239,13 +1251,14 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
     <div id="identificacion-individual" class="bloque">
     <div class="section-title"><span class="n">🔎</span>Identificación <button type="button" class="ayuda-q" data-ayuda="ayuda-identificacion" aria-label="Ayuda sobre Identificación" aria-expanded="false">?</button></div>
     <div class="ayuda-txt" id="ayuda-identificacion">Nombre preliminar más inclusivo posible. Registra detalles o aclaraciones en <b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Observaciones y notas</b>.</div>
-    <div class="muestra-tabs" id="muestra-tabs" role="tablist">
+    <div class="muestra-tabs" id="muestra-tabs" role="tablist" style="display:none;">
       <button type="button" class="muestra-tab on" role="tab" data-mixta="0" aria-selected="true">Muestra simple<small>(único taxón)</small></button>
       <button type="button" class="muestra-tab" role="tab" data-mixta="1" aria-selected="false">Muestra mixta<small>(múltiples taxones)</small></button>
     </div>
     <input type="checkbox" id="f-compuesta" style="display:none" tabindex="-1" aria-hidden="true">
 <div class="field"><label id="label-taxon-libre">Taxón / descripción</label><input type="text" id="f-taxon-libre" spellcheck="true" list="dl-taxon"><datalist id="dl-taxon"></datalist></div>
     <div class="field" id="campo-nind"><label id="label-nind">N° individuos</label><input type="number" id="f-nind" min="0"></div>
+    <button type="button" class="btnfull btn-secondary" id="btn-otra-especie" style="margin-top:8px;">➕ Agregar otra especie <small style="font-weight:400;">(o Enter en N°)</small></button>
     <details id="det-met-cond" class="det-discreto simple" open><summary>Método de recolección y conservación de la muestra</summary>
     <div id="metodo-principal" class="field" style="margin-top:0;"><label>Método de recolección</label>
       <select id="f-metodo">
@@ -1439,7 +1452,7 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 
 <div class="navbar">
   <button class="navbtn on" data-s="sesion"><span class="ic">🧭</span>Sesión</button>
-  <button class="navbtn" data-s="form"><span class="ic">➕</span>Nuevo</button>
+  <button class="navbtn oculto" data-s="form"><span class="ic">➕</span>Nuevo</button>
   <button class="navbtn" data-s="lista"><span class="ic">📋</span>Registros</button>
   <button class="navbtn oculto" data-s="mapa"><span class="ic">🗺️</span>Mapa</button>
   <button class="navbtn" data-s="exportar"><span class="ic">📊</span>Exportar</button>
@@ -1551,6 +1564,15 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
     <div class="narr-foto-cap" id="narr-foto-cap"></div>
     <button type="button" class="narr-foto-ver" id="narr-foto-orig" style="display:none;">🖼️ Ver original (carpeta)</button>
     <button type="button" class="narr-foto-ver" id="narr-foto-ver-reg" style="display:none;">📄 Ver datos de este registro</button>
+  </div>
+</div>
+
+<div class="modal-bg modal-video-bg" id="modal-video">
+  <div class="video-inner">
+    <button type="button" class="narr-foto-x" id="video-x" aria-label="Cerrar el video">✕</button>
+    <div class="video-tit" id="video-titulo"></div>
+    <video id="video-reproductor" controls playsinline preload="metadata"></video>
+    <a id="video-abrir-aparte" class="video-aparte" target="_blank" rel="noopener">↗ Abrir en otra app</a>
   </div>
 </div>
 
@@ -4127,7 +4149,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-11-29 · v2.99";
+var APP_BUILD = "2026-12-02 · v2.100";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -4881,7 +4903,7 @@ function irA(view, opts){
   document.querySelectorAll(".screen").forEach(function(v){ v.classList.remove("on"); });
   document.querySelectorAll(".navbtn").forEach(function(b){ b.classList.remove("on"); });
   document.getElementById("s-"+view).classList.add("on");
-  var btn = document.querySelector('.navbtn[data-s="'+view+'"]'); if(btn) btn.classList.add("on");
+  var btn = document.querySelector('.navbtn[data-s="'+(view==="form" ? "lista" : view)+'"]'); if(btn) btn.classList.add("on");   /* v2.100: sin pestaña Nuevo; mientras se captura queda marcada Registros */
   document.getElementById("savebar").classList.toggle("on", view==="form");
   state.currentView = view;
   modoSeleccion = false; state.regSel = {};
@@ -5150,8 +5172,12 @@ function renderSesionModo(){
 }
 document.getElementById("btn-reactivar-sesion").addEventListener("click", function(){
   var s = sesionEnPantalla();
-  if(!s || s.borrador || s.id===state.sesionActivaId) return;
-  if(!confirm('¿Reactivar "'+ (s.proyecto||"esta sesión") +'"? Los registros nuevos volverán a numerarse dentro de ella, y la sesión activa actual quedará archivada.')) return;
+  if(reactivarSesion(s)) renderSesion();
+});
+/* v2.100: también se reactiva desde la pestaña Registros (botón «Activar» de cada sesión inactiva) */
+function reactivarSesion(s){
+  if(!s || s.borrador || s.id===state.sesionActivaId) return false;
+  if(!confirm('¿Reactivar "'+ (s.proyecto||"esta sesión") +'"? Los registros nuevos volverán a numerarse dentro de ella, y la sesión activa actual quedará archivada.')) return false;
   var actualAntes = sesionActiva();
   if(actualAntes) actualAntes.archivada = true;
   if(state.draft && !state.draft._viendo && state.draft.sesionId === (actualAntes && actualAntes.id)){
@@ -5164,10 +5190,10 @@ document.getElementById("btn-reactivar-sesion").addEventListener("click", functi
   state.sesionActivaId = s.id;
   guardarListaSesiones();
   guardarSesionActivaLS();
-  renderSesion();
   if(window.LC && LC.actualizarPestanaMapa) LC.actualizarPestanaMapa();
   toast("✅ Sesión reactivada");
-});
+  return true;
+}
 function renderSelectorSesiones(){
   var sel = document.getElementById("ss-selector-sesion");
   var ordenadas = state.sesiones.slice().sort(function(a,b){ return b.creada.localeCompare(a.creada); });
@@ -5702,7 +5728,7 @@ function renderListaTarjetas(lista, justSavedId){
     if(indicePorSesion[s.id]===undefined){ indicePorSesion[s.id] = grupos.length; grupos.push({sesionId:s.id, registros:[]}); }
   });
   if(!grupos.length){
-    cont.innerHTML = htmlDraft + (hayFiltroRegistros() ? '' : conViajes([], function(){ return ""; }, true, true)) + '<div class="empty"><div class="ic">🧭</div>Aún no hay registros.<br>Toca "Nuevo" para comenzar.</div>';
+    cont.innerHTML = htmlDraft + (hayFiltroRegistros() ? '' : conViajes([], function(){ return ""; }, true, true)) + '<div class="empty"><div class="ic">🧭</div>Aún no hay registros.<br>Crea una sesión en la pestaña Sesión y luego toca «➕ Nuevo registro».</div>';
   } else {
     grupos.sort(function(ga,gb){ return comparadorSesionesPorCriterio(state.ordenSesionesRegistros)(sesionPorId(ga.sesionId), sesionPorId(gb.sesionId)); });
     cont.innerHTML = htmlDraft + conViajes(grupos, function(g){
@@ -5710,9 +5736,13 @@ function renderListaTarjetas(lista, justSavedId){
       var sesG = sesionPorId(g.sesionId);
       var restaurarHtml = (modoReordenarRegistros && sesG && sesG.ordenRegistros) ? '<button type="button" class="btn-restaurar-orden" data-restaurar-orden="'+escapeHtml(g.sesionId)+'">↺ Orden por fecha</button>' : '';
       var btnColapsar = '<button type="button" class="btn-colapsar-sesion" data-sesion-lista="'+escapeHtml(g.sesionId)+'">'+(colapsada?'▾ Expandir':'▸ Colapsar')+'</button>';
+      /* v2.100: en la sesión activa, «Nuevo registro» (grande, a la derecha, al alcance del pulgar); en las inactivas, un «Activar» discreto */
+      var btnNuevo = (g.sesionId===state.sesionActivaId)
+        ? '<button type="button" class="btn-nuevo-reg" data-nuevo-reg="1" title="Agregar un registro a la sesión activa">➕ Nuevo registro</button>'
+        : ((sesG && !sesG.borrador) ? '<button type="button" class="btn-activar-ses" data-activar-ses="'+escapeHtml(g.sesionId)+'" title="Activar esta sesión para agregarle registros">▶ Activar</button>' : '');
       var accHtml = modoSeleccion
         ? ('<span class="sa-izq">'+(g.registros.length ? '<button type="button" class="btn-colapsar-sesion" data-sel-todos="'+escapeHtml(g.sesionId)+'">☑ Todos</button>' : '')+'</span><span class="sa-der">'+btnColapsar+'</span>')
-        : ('<span class="sa-izq">'+botonFinalizarInlineHtml(g.sesionId)+restaurarHtml+'</span><span class="sa-der">'+btnColapsar+'</span>');
+        : ('<span class="sa-izq">'+botonFinalizarInlineHtml(g.sesionId)+restaurarHtml+'</span><span class="sa-der">'+btnColapsar+btnNuevo+'</span>');
       var headerHtml = '<div class="narr-sesion-header">' +
         '<span class="narr-sesion-titulo">'+escapeHtml(etiquetaSesionCorta(g.sesionId))+' <span class="cnt">('+g.registros.length+')</span>'+(function(){ var rg = rangoNumerosSesion(g.sesionId); return rg ? ' <span class="rango-ses" title="Números de campo de esta sesión">'+escapeHtml(rg)+'</span>' : ''; })()+'</span>' +
         '<span class="narr-sesion-acciones">'+accHtml+'</span>' +
@@ -5781,6 +5811,10 @@ function renderListaTarjetas(lista, justSavedId){
     b.addEventListener("click", function(e){ e.stopPropagation(); restaurarOrdenSesion(b.dataset.restaurarOrden); });
   });
   ligarBotonesFinalizar(cont);
+  cont.querySelectorAll('.btn-nuevo-reg').forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); abrirRegistro(); }); });
+  cont.querySelectorAll('.btn-activar-ses[data-activar-ses]').forEach(function(b){
+    b.addEventListener("click", function(e){ e.stopPropagation(); var ses = sesionPorId(b.dataset.activarSes); if(reactivarSesion(ses)){ listaSesionesColapsadas.delete(ses.id); renderLista(); } });
+  });
   cont.querySelectorAll('.btn-colapsar-sesion[data-sesion-lista]').forEach(function(b){
     b.addEventListener("click", function(e){ e.stopPropagation(); toggleColapsoSesionLista(b.dataset.sesionLista); });
   });
@@ -7043,6 +7077,7 @@ function htmlFilaRecorrido(rc){
   return '<div class="gestion-rec'+(valido?'':' danado')+'" data-rc="'+rc.id+'">'+
     '<span class="gestion-info">'+(valido?'🥾 ':'⚠️ ')+escapeHtml(txt)+'</span>'+
     (valido ? '<span class="rc-b" data-rc-acc="ver" data-id="'+rc.id+'" title="Ver en el mapa">🗺️</span>' : '')+
+    (rc.enCurso ? '' : '<span class="rc-b" data-rc-acc="unir" data-id="'+rc.id+'" title="Unir con otro recorrido">🔗</span>')+
     '<span class="rc-b" data-rc-acc="mover" data-id="'+rc.id+'" title="Mover a otra sesión o proyecto">↪️</span>'+
     '<span class="rc-b" data-rc-acc="borrar" data-id="'+rc.id+'" title="Borrar">🗑</span></div>';
 }
@@ -7096,8 +7131,64 @@ document.addEventListener("click", function(e){
   var acc = b.dataset.rcAcc;
   if(acc==="ver") verRecorridoEnMapa(rc);
   else if(acc==="mover") moverRecorridoDialogo(rc);
+  else if(acc==="unir") unirRecorridoDialogo(rc);
   else if(acc==="borrar") borrarRecorridoApp(rc);
 }, true);
+/* v2.100: unir fragmentos de recorridos grabados. El recorrido elegido y otro de la misma sesión (o de la misma ruta del proyecto) pasan a ser uno solo;
+   los dos originales se reemplazan. Los puntos se ordenan por hora. Si entre los fragmentos hay un hueco largo (más de 40 s y más de 50 m), se marca un corte para no dibujar una recta inventada. */
+function mismoAmbitoRecorrido(a, b){
+  return a.sesionId ? b.sesionId===a.sesionId : (!b.sesionId && !!a.viajeId && b.viajeId===a.viajeId);
+}
+function unirRecorridoDialogo(rc){
+  if(bloqueadoPorVisor()) return;
+  var otros = (state.recorridos||[]).filter(function(x){ return x.id!==rc.id && !x.enCurso && (x.puntos||[]).length && mismoAmbitoRecorrido(rc, x); })
+    .sort(function(a,b){ return (a.inicioTs||0)-(b.inicioTs||0); });
+  if(!otros.length){ toast("No hay otro recorrido en esta sesión o ruta para unir con este", 4500); return; }
+  var ops = otros.map(function(x){
+    var h = x.inicioTs ? new Date(x.inicioTs).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+    return {v:x.id, l:(x.nombre||"Recorrido")+" · "+h+" · "+textoDistanciaApp(x.distanciaM)+" · "+(x.puntos||[]).length+" pts"};
+  });
+  modalGen({titulo:"🔗 Unir recorridos", mensaje:'Se unirá "'+(rc.nombre||"Recorrido")+'" con el recorrido que elijas. Quedará uno solo, con todos los puntos ordenados por hora, y los dos originales se reemplazan (no se puede deshacer).', opciones:ops, ok:"Unir"}, function(t, sel){ unirRecorridos(rc, recorridoPorId(sel)); });
+}
+function unirRecorridos(a, b){
+  if(bloqueadoPorVisor() || !a || !b || a.id===b.id) return;
+  if(a.enCurso || b.enCurso){ toast("Un recorrido se está grabando: detén la grabación antes de unir", 4500); return; }
+  var primero = (a.inicioTs||0) <= (b.inicioTs||0) ? a : b, segundo = primero===a ? b : a;
+  var todos = [];
+  [primero, segundo].forEach(function(r, k){ (r.puntos||[]).forEach(function(p, i){ todos.push({p:p, t:p.horaTs||0, k:k, i:i}); }); });
+  todos.sort(function(x, y){ return (x.t - y.t) || (x.k - y.k) || (x.i - y.i); });
+  var pts = [], dist = 0, ult = null;
+  todos.forEach(function(e){
+    var p = JSON.parse(JSON.stringify(e.p)), la = parseFloat(p.lat), lo = parseFloat(p.lon);
+    if(!pts.length){ delete p.corte; pts.push(p); ult = p; return; }
+    var ul = parseFloat(ult.lat), uo = parseFloat(ult.lon), d = (isFinite(la)&&isFinite(lo)&&isFinite(ul)&&isFinite(uo)) ? haversine(ul, uo, la, lo) : 0, dt = (p.horaTs||0) - (ult.horaTs||0);
+    if(p.corte) { /* ya estaba marcado como hueco en el original */ }
+    else if(dt > 40000 && d > 50) p.corte = true;      /* hueco largo entre fragmentos */
+    if(!p.corte) dist += d;
+    pts.push(p); ult = p;
+  });
+  var rutas = [primero.gpxLocal, segundo.gpxLocal].filter(function(x){ return x && !/^Descargas\//.test(x); });
+  var nuevo = primero;
+  nuevo.puntos = pts;
+  nuevo.distanciaM = Math.round(dist);
+  nuevo.inicioTs = Math.min(primero.inicioTs||Infinity, segundo.inicioTs||Infinity);
+  nuevo.finTs = Math.max(primero.finTs||0, segundo.finTs||0, pts.length ? (pts[pts.length-1].horaTs||0) : 0) || null;
+  nuevo.interrumpido = !!(primero.interrumpido || segundo.interrumpido);
+  nuevo.huecos = (primero.huecos||[]).concat(segundo.huecos||[]);
+  if(!nuevo.huecos.length) delete nuevo.huecos;
+  nuevo.gpxLocal = null;
+  state.recorridos = state.recorridos.filter(function(x){ return x.id!==segundo.id; });
+  guardarRecorridos();
+  toast("Recorridos unidos: "+(pts.length)+" puntos, "+textoDistanciaApp(nuevo.distanciaM), 4500);
+  refrescarVistasViaje();
+  /* el GPX de la carpeta local se rehace con el recorrido unido, y los de los originales se quitan */
+  if(copiaCfg().modo==="carpeta" && soportaCarpeta()){
+    carpetaConPermiso().then(function(dir){
+      if(!dir) return;
+      return borrarArchivosDeCarpeta(dir, rutas).then(function(){ return sincronizarComplementos(dir, {}); });
+    }).catch(function(){});
+  }
+}
 function renderRecorridosHuerfanos(){
   var box = document.getElementById("exp-rec-huerfanos"); if(!box) return;
   var lista = (state.recorridos||[]).filter(function(rc){ return rc && !rc.enCurso && (recorridoHuerfano(rc) || !recorridoValido(rc)); });
@@ -7606,8 +7697,9 @@ function aplicarModoCompuesta(){
   ni.readOnly = on;
   document.getElementById("campo-nind").style.display = on ? "none" : "";
   document.getElementById("label-nind").textContent = "N° individuos";
-  document.getElementById("label-taxon-libre").textContent = on ? "Nombre de la muestra (taxón más inclusivo)" : "Taxón / descripción";
-  document.getElementById("f-taxon-libre").placeholder = on ? "Ej.: Isopoda, Coleoptera… (distinto del primer taxón de la lista)" : "";
+  document.getElementById("label-taxon-libre").textContent = on ? "Nombre de la muestra (opcional, taxón más inclusivo)" : "Taxón / descripción";
+  document.getElementById("f-taxon-libre").placeholder = on ? "Ej.: Isopoda, Coleoptera… (distinto de los taxones de la lista)" : "";
+  var bo = document.getElementById("btn-otra-especie"); if(bo) bo.style.display = on ? "none" : "";
   document.getElementById("label-condicion").textContent = on ? "Conservación de la muestra" : "Condición / conservación";
   // v2.96: en muestra mixta, Método de recolección y Conservación pasan a un desplegable discreto debajo de Microhábitat e Interacciones
   var det = document.getElementById("det-met-cond"), hab = document.getElementById("habitat-microhabitat-principal");
@@ -7711,8 +7803,64 @@ document.getElementById("comp-agregar").addEventListener("click", function(){
     fila.parentNode.removeChild(fila);
     renumerarComponentes();
     sincronizarDraftDesdeFormulario();
+    volverASimpleSiCorresponde();
   });
 })();
+/* v2.100: modo único de identificación. Se parte como muestra simple (un taxón); al agregar otra especie
+   el taxón escrito pasa a ser el primero de la lista y se abre una fila nueva. Si la lista vuelve a quedar con
+   un solo taxón sin datos propios, se regresa a muestra simple. */
+function enfocarUltimoTaxonComp(){
+  var filas = document.querySelectorAll("#comp-lista .comp-fila");
+  var ult = filas[filas.length - 1];
+  if(ult){ var inp = ult.querySelector(".comp-taxon"); if(inp){ inp.focus(); if(ult.scrollIntoView) ult.scrollIntoView({block:"center"}); } }
+}
+function agregarOtraEspecie(){
+  var d = state.draft; if(!d || d.tipo !== "coleccion") return;
+  var cb = document.getElementById("f-compuesta");
+  if(!cb.checked){
+    var tax = document.getElementById("f-taxon-libre").value.trim(), n = document.getElementById("f-nind").value;
+    var tej = document.getElementById("f-tejido").checked;
+    d.compuesta = true; cb.checked = true;
+    d.componentes = [{id:uid(), taxon:tax, nind:n, condicion:"", referencia:"", interacciones:"", metodo:"", tejido:tej}, nuevoComponente()];
+    d.taxonLibre = ""; document.getElementById("f-taxon-libre").value = "";
+    document.getElementById("f-nind").value = ""; d.nind = "";
+    document.getElementById("f-tejido").checked = false;
+    renderComponentes();
+  } else {
+    d.componentes = leerComponentesDOM();
+    d.componentes.push(nuevoComponente());
+    renderComponentes();
+  }
+  sincronizarDraftDesdeFormulario();
+  enfocarUltimoTaxonComp();
+}
+function volverASimpleSiCorresponde(){
+  var d = state.draft; if(!d) return;
+  var cs = leerComponentesDOM();
+  if(cs.length > 1) return;
+  var c = cs[0] || nuevoComponente();
+  if(c.condicion || c.referencia || c.interacciones || c.metodo) return;   // tiene datos propios: se queda como lista
+  var cb = document.getElementById("f-compuesta");
+  var nombreMuestra = document.getElementById("f-taxon-libre").value.trim();
+  d.compuesta = false; d.componentes = []; cb.checked = false;
+  document.getElementById("f-taxon-libre").value = c.taxon || nombreMuestra;
+  document.getElementById("f-nind").value = c.nind || "";
+  document.getElementById("f-tejido").checked = !!c.tejido;
+  renderComponentes();
+  sincronizarDraftDesdeFormulario();
+}
+document.getElementById("btn-otra-especie").addEventListener("click", agregarOtraEspecie);
+/* Enter: Taxón → N° individuos (comportamiento normal); Enter en N° individuos con taxón escrito → agrega la siguiente especie */
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  var t = e.target; if(!t || !t.classList && !t.id) return;
+  var simple = t.id === "f-nind" && !document.getElementById("f-compuesta").checked && document.getElementById("f-taxon-libre").value.trim();
+  var fila = t.classList && t.classList.contains("comp-nind") ? t.closest(".comp-fila") : null;
+  var lista = fila && fila.querySelector(".comp-taxon") && fila.querySelector(".comp-taxon").value.trim();
+  if(!simple && !lista) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  agregarOtraEspecie();
+}, true);
 function tipoCompatibleConSesion(nuevoTipo){
   if(nuevoTipo === "nota") return true;
   var sid = state.draft ? state.draft.sesionId : state.sesionActivaId;
@@ -8320,6 +8468,9 @@ function renderConsulta(id){
     }).join("")+'</div>';
   }
   cont.innerHTML = htmlConsultaRegistro(r, true) + fotosHtml + htmlVideosConsulta(r);
+  cont.querySelectorAll(".btn-video").forEach(function(b){
+    b.addEventListener("click", function(){ var vid = (r.videos || [])[parseInt(b.getAttribute("data-vi"), 10)]; if(vid) abrirVideoRegistro(vid); });
+  });
   var btnMapa = cont.querySelector(".cons-ubic-mapa");
   if(btnMapa) btnMapa.addEventListener("click", function(){
     if(window.MapaPro && MapaPro.verPunto) MapaPro.verPunto({id:r.id, lat:parseFloat(r.lat), lon:parseFloat(r.lon), sesionId:r.sesionId, volverA:state.consultaVolverA});
@@ -9671,10 +9822,43 @@ function renderVideosTemp(){
 function htmlVideosConsulta(r){
   var vs = r.videos || [];
   if(!vs.length) return "";
-  return '<div class="narr-linea" style="margin-top:10px;"><b>🎥 Videos ('+vs.length+'):</b> '+vs.map(function(v){
-    return escapeHtml(v.nombre)+' ('+textoMB(v.tam||0)+(v.copiaLocal ? ', en '+escapeHtml(v.copiaLocal) : ', copia pendiente')+')';
-  }).join('; ')+'</div>';
+  return '<div class="narr-linea" style="margin-top:10px;"><b>🎥 Videos ('+vs.length+'):</b></div><div class="cons-videos">'+vs.map(function(v, i){
+    return '<button type="button" class="btn-video" data-vi="'+i+'">▶ '+escapeHtml(v.nombre)+' <small>'+textoMB(v.tam||0)+(v.copiaLocal ? '' : ' · copia pendiente')+'</small></button>';
+  }).join("")+'</div>';
 }
+/* v2.100: reproducir un video del registro. Se busca primero en la carpeta local; si aún no se copió, en la copia temporal de la app. */
+var videoURLActual = null;
+function cerrarVideoModal(){
+  var m = document.getElementById("modal-video"), v = document.getElementById("video-reproductor");
+  try{ v.pause(); }catch(e){}
+  v.removeAttribute("src"); try{ v.load(); }catch(e){}
+  if(videoURLActual){ try{ URL.revokeObjectURL(videoURLActual); }catch(e){} videoURLActual = null; }
+  m.classList.remove("on");
+}
+function obtenerArchivoVideo(vid){
+  var ruta = vid && vid.copiaLocal ? String(vid.copiaLocal) : "";
+  function desdeApp(){ return leerOriginal(vid.id).then(function(o){ return (o && o.blob) ? o.blob : null; }).catch(function(){ return null; }); }
+  if(ruta && !/^Descargas\//.test(ruta) && soportaCarpeta()){
+    return carpetaConPermiso().then(function(dir){ return dir ? archivoDeCarpeta(dir, ruta) : null; }).catch(function(){ return null; }).then(function(f){ return f || desdeApp(); });
+  }
+  return desdeApp();
+}
+function abrirVideoRegistro(vid){
+  toast("Abriendo video…", 1500);
+  obtenerArchivoVideo(vid).then(function(blob){
+    if(!blob){ toast(vid.copiaLocal && /^Descargas\//.test(vid.copiaLocal) ? "Este video se guardó en Descargas del teléfono: ábrelo desde la app Archivos o Galería" : "No se encontró el archivo del video en la carpeta local ni en la app", 5500); return; }
+    if(videoURLActual){ try{ URL.revokeObjectURL(videoURLActual); }catch(e){} }
+    videoURLActual = URL.createObjectURL(blob.type ? blob : new Blob([blob], {type: vid.tipo || "video/mp4"}));
+    var v = document.getElementById("video-reproductor");
+    v.src = videoURLActual;
+    document.getElementById("video-titulo").textContent = vid.nombre || "Video";
+    var a = document.getElementById("video-abrir-aparte"); a.href = videoURLActual; a.setAttribute("download", (vid.nombre || "video") + ".mp4");
+    document.getElementById("modal-video").classList.add("on");
+    var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+  });
+}
+document.getElementById("video-x").addEventListener("click", cerrarVideoModal);
+document.getElementById("modal-video").addEventListener("click", function(e){ if(e.target === this) cerrarVideoModal(); });
 document.getElementById("btn-grabar-video").addEventListener("click", function(){
   if(copiaCfg().modo === "off"){ toast("Primero elige dónde guardar las copias: Config, «Copia original de fotos y videos»", 5000); return; }
   document.getElementById("f-input-video").click();
@@ -10824,11 +11008,11 @@ document.getElementById("btn-guardar").addEventListener("click", function(){
       return;
     }
     if(csG.length === 0){
-      toast("⚠️ Agrega al menos un taxón a la muestra mixta, o desmarca «Muestra mixta»", 4500);
+      toast("⚠️ Agrega al menos un taxón a la muestra mixta, o quita la lista con ✕", 4500);
       var cw0 = document.getElementById("comp-wrap"); if(cw0 && cw0.scrollIntoView) cw0.scrollIntoView({block:"center"});
       return;
     }
-    if(csG.length === 1 && !confirm("La muestra mixta tiene un solo taxón («"+csG[0].taxon+"»).\n\n¿Guardar igual como muestra mixta? (Cancelar para completar la lista o desmarcar «Muestra mixta».)")) return;
+    if(csG.length === 1 && !confirm("La muestra tiene un solo taxón en la lista («"+csG[0].taxon+"»).\n\n¿Guardar igual como muestra mixta? (Cancelar para completar la lista o quitar la lista con ✕.)")) return;
     state.draft.componentes = csG;
   }
   var codigoActual = (state.draft.codigo||"").trim();
