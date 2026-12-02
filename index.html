@@ -188,6 +188,7 @@ html[data-tema="noche"] .campo-proximo b{color:var(--verde);}
 .vista-toggle{display:flex; gap:8px; margin-bottom:12px;}
 .vista-btn{flex:1; padding:9px; border-radius:10px; border:1.5px solid var(--borde); background:var(--card); color:var(--texto-sec); font-size:.85rem; font-weight:700; cursor:pointer;}
 .vista-btn.on{background:var(--verde); color:#fff; border-color:var(--verde);}
+.filtros-fila .vista-btn{flex:0 0 auto; padding:6px 12px; font-size:.82rem;}
 .card-draft{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none; transition:transform .15s;}
 .card-draft.pulsando{transform:scale(.98); box-shadow:0 0 0 3px var(--rojo);}
 
@@ -601,7 +602,11 @@ html[data-tema="noche"] .stat .n{color:var(--verde);}
 .cons-flecha-der{right:5px;}
 .dwc-par{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px;}
 .dwc-par .btnfull{margin:0; padding:14px 4px; font-size:.84rem; min-width:0;}
-#s-sesion .bloque{margin-bottom:10px;}
+/* v2.101: «Gestión de sesiones» (antes pestaña Sesión) con el mismo aspecto interno que «Gestión de proyectos» */
+#det-sesiones{width:100%; box-sizing:border-box;}
+#det-sesiones summary{font-weight:800;}
+#det-sesiones .bloque{background:none; border:0; box-shadow:none; padding:0; margin:0 0 8px;}
+#det-sesiones textarea{width:100%; box-sizing:border-box;}
 .row-sesion-nombre{grid-template-columns:104px 1fr;}
 .row-sesion-nombre label{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.74rem;}
 details.mas-opciones.en-sesion{margin:2px 0 12px;}
@@ -613,8 +618,9 @@ details.mas-opciones.en-sesion{margin:2px 0 12px;}
 .bloque{background:var(--card); border:1.5px solid var(--borde); border-left:5px solid var(--verde); border-radius:var(--radio); padding:14px 14px 6px; margin:0 0 18px; box-shadow:var(--sombra);}
 .bloque .section-title{margin:6px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--borde); color:var(--verde-osc);}
 .bloque > .section-title:first-child{margin-top:0;}
-/* v2.87: pestaña Sesión, títulos de bloque con una banda suave (misma tipografía, algo más destacados) */
-#s-sesion .bloque > .section-title:first-child, #s-sesion .bloque > .bloque-titulo:first-child{margin:-14px -14px 12px -14px; padding:9px 14px; background:var(--verde-cl); border-bottom:1px solid var(--borde); border-radius:calc(var(--radio) - 2px) calc(var(--radio) - 2px) 0 0;}
+/* v2.101: títulos de bloque de Gestión de sesiones, como los subtítulos de Gestión de proyectos */
+#det-sesiones .bloque > .section-title:first-child, #det-sesiones .bloque > .bloque-titulo:first-child{margin:14px 0 6px; padding:0; background:none; border:0; font-size:.84rem; font-weight:800; color:var(--verde-osc); text-transform:uppercase; letter-spacing:.3px;}
+#det-sesiones .bloque:first-child > .section-title:first-child{margin-top:2px;}
 .bloque-titulo{font-size:.85rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--verde-osc); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--borde);}
 .bloque-subtitulo{font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--texto-sec); margin:2px 0 6px;}
 .sesion-acciones-fila{display:flex; gap:8px; margin:0 0 14px;}
@@ -786,6 +792,11 @@ html[data-tema="noche"] .viaje-sin{background:#4a4126; color:#f1ead3;}
 .narr-sesion-acciones{flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; flex:1 1 auto; max-width:100%;}
 .narr-sesion-acciones .sa-izq, .narr-sesion-acciones .sa-der{display:flex; flex-wrap:wrap; align-items:center; gap:6px;}
 .narr-sesion-acciones .sa-der{margin-left:auto; justify-content:flex-end;}
+/* v2.101: tarjeta de sesión en filas: Finalizar + Colapsar (a la derecha); debajo, «Nuevo registro» grande en la mitad derecha */
+.narr-sesion-acciones.sa-col{flex-direction:column; align-items:stretch; flex-wrap:nowrap; width:100%; gap:8px;}
+.sa-fila{display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%;}
+.sa-fila-nuevo{justify-content:flex-end;}
+.sa-fila-nuevo .btn-nuevo-reg{width:50%; min-height:80px; font-size:1.08rem; white-space:normal; line-height:1.2; padding:10px 12px;}
 .btn-colapsar-sesion, .btn-finalizar-sesion-inline, .btn-restaurar-orden{font-size:.8rem; padding:6px 11px; border-radius:14px; min-height:34px;}
 .reg-title{font-size:.98rem;}
 .reg-meta{font-size:.84rem;}
@@ -913,8 +924,8 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 
 <button id="temabtn">☀️ Normal</button>
 
-<!-- ===================== SESIÓN ===================== -->
-<div class="screen on" id="s-sesion">
+<!-- ===================== REGISTROS ===================== -->
+<div class="screen on" id="s-lista">
   <div class="topbar topbar-hero">
     <div class="brand">
       <span class="ic">🔬</span>
@@ -924,82 +935,6 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
       </div>
     </div>
   </div>
-  <div class="pad">
-    <div class="bloque" id="bloque-sesion-principal">
-      <div class="section-title"><span class="n">🧭</span>Sesión actual</div>
-      <button type="button" class="btn-nueva-salida" id="btn-nueva-salida" style="width:100%; margin-bottom:14px; border-radius:12px;">🆕 Nueva Sesión</button>
-      <div class="field"><select id="ss-selector-sesion"></select><span class="campo-ayuda">🟢 = sesión activa (donde se guardan los registros nuevos) · 📁 = sesión archivada · 🆕 = sesión nueva sin guardar</span></div>
-      <div class="sesion-acciones-fila" id="sesion-acciones-fila">
-        <button type="button" class="btnfull btn-secondary" id="btn-reactivar-sesion" style="display:none;">▶️ Reactivar sesión</button>
-        <button type="button" class="btnfull btn-secondary" id="btn-editar-sesion" style="display:none;">✏️ Editar sesión</button>
-      </div>
-      <div class="field" id="campo-ss-viaje"><label>Asignar a proyecto</label><select id="ss-viaje"></select><span class="campo-ayuda" id="ss-viaje-ayuda">Opcional: agrupa varias sesiones de una misma salida o campaña. ★ marca el proyecto activo, que se elige en Registros, «Gestión de proyectos».</span></div>
-      <div class="field"><label>Localidad general</label><input type="text" id="ss-zona" spellcheck="true" list="dl-ss-zona" autocomplete="off" placeholder="Ej: Rucamanque, Temuco, Región de la Araucanía"><datalist id="dl-ss-zona"></datalist><span class="campo-ayuda">Incluir comuna, provincia y región</span></div>
-      <div class="row2 row-sesion-nombre">
-        <div class="field"><label>N° de sesión</label><input type="number" id="ss-correlativo" min="1" inputmode="numeric"><span class="campo-ayuda" id="ss-correlativo-hint">Diferencia sesiones con nombre idéntico</span></div>
-        <div class="field"><label>Nombre de la sesión 🔒</label><input type="text" id="ss-proyecto" readonly tabindex="-1"><span class="campo-ayuda">Localidad general + N° de sesión</span></div>
-      </div>
-      <div class="field"><label>Participantes</label><input type="text" id="ss-participantes" spellcheck="true" list="dl-ss-participantes"><datalist id="dl-ss-participantes"></datalist><span class="campo-ayuda">Separa cada nombre con una coma (ej: Jorge Pérez, Camila Silva)</span></div>
-    </div>
-
-    <div class="bloque" id="bloque-sesion-numeracion">
-      <div class="section-title"><span class="n">🔢</span>Numeración automática</div>
-    <div class="switch-row" id="ss-numauto-wrap" style="margin-bottom:10px;"><div>Numerar los registros de esta sesión automáticamente<span class="campo-ayuda" style="display:block;">Si lo apagas, los registros nuevos quedan sin número ni código (puedes escribir uno a mano en el registro).</span></div><input type="checkbox" id="ss-numauto" checked></div>
-    <div id="ss-numauto-campos"><div class="row2">
-      <div class="field"><label>Acrónimo / prefijo</label><input type="text" id="ss-prefijo" list="dl-ss-prefijo"><datalist id="dl-ss-prefijo"></datalist><span class="campo-ayuda" id="ss-prefijo-hint"></span></div>
-      <div class="field"><label>Siguiente número</label><input type="number" id="ss-siguiente" min="0"><span class="campo-ayuda">Número del próximo registro. Cámbialo si tu libreta manuscrita va en otro número.</span></div>
-    </div>
-    <div class="campo-proximo">Próximo código: <b id="ss-proximo">—</b></div>
-    </div></div>
-
-    <div class="bloque" id="bloque-sesion-otros">
-      <div class="section-title"><span class="n">📋</span>Otros datos de la sesión</div>
-    <div class="field"><label>Objetivo</label><input type="text" id="ss-objetivo" spellcheck="true" list="dl-ss-objetivo"><datalist id="dl-ss-objetivo"></datalist></div>
-    <div class="field"><label>Hábitat general</label>
-      <select id="ss-habitat">
-        <option value="">—</option>
-        <optgroup label="Terrestres">
-          <option>Bosque siempreverde</option><option>Bosque caducifolio templado</option>
-          <option>Bosque caducifolio mediterráneo</option><option>Bosque esclerófilo mediterráneo</option>
-          <option>Bosque espinoso mediterráneo</option><option>Bosque resinoso (coníferas)</option>
-          <option>Bosque laurifolio (Valdiviano)</option><option>Matorral esclerófilo</option>
-          <option>Matorral espinoso</option><option>Matorral bajo andino</option>
-          <option>Matorral bajo desértico</option><option>Estepa alto-andina</option>
-          <option>Estepa patagónica</option><option>Desierto absoluto</option><option>Desierto costero</option>
-          <option>Pradera / pastizal</option>
-        </optgroup>
-        <optgroup label="Acuáticos / húmedos">
-          <option>Río / estero</option><option>Lago / laguna</option><option>Ñadi</option>
-          <option>Mallín / vega</option><option>Turbera</option><option>Pitranto</option>
-          <option>Marisma</option><option>Estuario</option><option>Intermareal rocoso</option>
-          <option>Intermareal arenoso</option><option>Submareal</option>
-          <option>Humedal artificial (embalse/tranque/canal)</option>
-        </optgroup>
-        <option>Urbano / antrópico</option>
-        <option value="__otro__">Otro (especificar)</option>
-      </select>
-      <input type="text" id="ss-habitat-otro" spellcheck="true" list="dl-habitat-otro" placeholder="Especifica el hábitat" style="display:none; margin-top:7px;"><datalist id="dl-habitat-otro"></datalist>
-      <span class="campo-ayuda">Se asigna a cada registro nuevo de Recolección y Observación. Si cambia durante la salida, cámbialo aquí.</span>
-    </div>
-
-    <div class="bloque-subtitulo" style="margin-top:14px;">Contexto adicional</div>
-    <div class="field"><label>Institución / N° permiso de colecta</label><input type="text" id="ss-institucion" spellcheck="true" list="dl-ss-institucion"><datalist id="dl-ss-institucion"></datalist></div>
-    <div class="field"><label>Condiciones climáticas generales</label><input type="text" id="ss-clima" spellcheck="true" list="dl-ss-clima"><datalist id="dl-ss-clima"></datalist></div>
-    <div class="field"><label>Notas</label><textarea id="ss-notas" spellcheck="true"></textarea></div>
-    </div>
-
-    <div class="bloque" id="sesion-mas-opciones" style="display:none;"><div id="sesion-mapa-asoc"></div></div>
-
-    <button type="button" class="btnfull btn-primary" id="btn-guardar-sesion" style="margin-top:6px;">💾 Guardar datos de la sesión</button>
-    <button type="button" class="btnfull btn-secondary" id="btn-descartar-sesion-nueva" style="display:none; margin-top:8px;">Descartar sesión nueva</button>
-    <button type="button" class="btnfull btn-danger" id="btn-borrar-sesion" style="display:none; margin-top:8px;">🗑 Borrar esta sesión</button>
-    <div style="height:90px;"></div>
-  </div>
-</div>
-
-<!-- ===================== REGISTROS ===================== -->
-<div class="screen" id="s-lista">
-  <div class="topbar"><div class="brand"><span class="ic">🔬</span><div><h2>Registros</h2><p class="sub">Revisa y organiza tus datos</p></div></div></div>
   <div class="pad">
     <div id="registros-avisos">
     <div id="exp-rec-huerfanos" class="aviso" style="display:none;"></div>
@@ -1022,17 +957,93 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
       </div>
     </div>
     </div>
-    <div class="vista-toggle">
-      <button type="button" class="vista-btn on" id="btn-vista-libreta">📋 Libreta</button>
-      <button type="button" class="vista-btn" id="btn-vista-bitacora" title="Abre la bitácora del proyecto activo">📖 Bitácora</button>
-    </div>
     <details class="filtros-det gestion-det" id="det-proyectos">
       <summary id="sum-proyectos">🧭 Gestión de proyectos</summary>
       <div class="filtros-cuerpo" id="gp-cuerpo"></div>
     </details>
+    <details class="filtros-det gestion-det" id="det-sesiones">
+      <summary id="sum-sesiones">🗂 Gestión de sesiones</summary>
+      <div class="filtros-cuerpo" id="gs-cuerpo">
+        <div class="bloque" id="bloque-sesion-principal">
+          <div class="section-title"><span class="n">🧭</span>Sesión actual</div>
+          <button type="button" class="btn-nueva-salida" id="btn-nueva-salida" style="width:100%; margin-bottom:14px; border-radius:12px;">🆕 Nueva Sesión</button>
+          <div class="field"><select id="ss-selector-sesion"></select><span class="campo-ayuda">🟢 = sesión activa (donde se guardan los registros nuevos) · 📁 = sesión archivada · 🆕 = sesión nueva sin guardar</span></div>
+          <div class="sesion-acciones-fila" id="sesion-acciones-fila">
+            <button type="button" class="btnfull btn-secondary" id="btn-reactivar-sesion" style="display:none;">▶️ Reactivar sesión</button>
+            <button type="button" class="btnfull btn-secondary" id="btn-editar-sesion" style="display:none;">✏️ Editar sesión</button>
+          </div>
+          <div class="field" id="campo-ss-viaje"><label>Asignar a proyecto</label><select id="ss-viaje"></select><span class="campo-ayuda" id="ss-viaje-ayuda">Opcional: agrupa varias sesiones de una misma salida o campaña. ★ marca el proyecto activo, que se elige en Registros, «Gestión de proyectos».</span></div>
+          <div class="field"><label>Localidad general</label><input type="text" id="ss-zona" spellcheck="true" list="dl-ss-zona" autocomplete="off" placeholder="Ej: Rucamanque, Temuco, Región de la Araucanía"><datalist id="dl-ss-zona"></datalist><span class="campo-ayuda">Incluir comuna, provincia y región</span></div>
+          <div class="row2 row-sesion-nombre">
+            <div class="field"><label>N° de sesión</label><input type="number" id="ss-correlativo" min="1" inputmode="numeric"><span class="campo-ayuda" id="ss-correlativo-hint">Diferencia sesiones con nombre idéntico</span></div>
+            <div class="field"><label>Nombre de la sesión 🔒</label><input type="text" id="ss-proyecto" readonly tabindex="-1"><span class="campo-ayuda">Localidad general + N° de sesión</span></div>
+          </div>
+          <div class="field"><label>Participantes</label><input type="text" id="ss-participantes" spellcheck="true" list="dl-ss-participantes"><datalist id="dl-ss-participantes"></datalist><span class="campo-ayuda">Separa cada nombre con una coma (ej: Jorge Pérez, Camila Silva)</span></div>
+        </div>
+
+        <div class="bloque" id="bloque-sesion-numeracion">
+          <div class="section-title"><span class="n">🔢</span>Numeración automática</div>
+        <div class="switch-row" id="ss-numauto-wrap" style="margin-bottom:10px;"><div>Numerar los registros de esta sesión automáticamente<span class="campo-ayuda" style="display:block;">Si lo apagas, los registros nuevos quedan sin número ni código (puedes escribir uno a mano en el registro).</span></div><input type="checkbox" id="ss-numauto" checked></div>
+        <div id="ss-numauto-campos"><div class="row2">
+          <div class="field"><label>Acrónimo / prefijo</label><input type="text" id="ss-prefijo" list="dl-ss-prefijo"><datalist id="dl-ss-prefijo"></datalist><span class="campo-ayuda" id="ss-prefijo-hint"></span></div>
+          <div class="field"><label>Siguiente número</label><input type="number" id="ss-siguiente" min="0"><span class="campo-ayuda">Número del próximo registro. Cámbialo si tu libreta manuscrita va en otro número.</span></div>
+        </div>
+        <div class="campo-proximo">Próximo código: <b id="ss-proximo">—</b></div>
+        </div></div>
+
+        <div class="bloque" id="bloque-sesion-otros">
+          <div class="section-title"><span class="n">📋</span>Otros datos de la sesión</div>
+        <div class="field"><label>Objetivo</label><input type="text" id="ss-objetivo" spellcheck="true" list="dl-ss-objetivo"><datalist id="dl-ss-objetivo"></datalist></div>
+        <div class="field"><label>Hábitat general</label>
+          <select id="ss-habitat">
+            <option value="">—</option>
+            <optgroup label="Terrestres">
+              <option>Bosque siempreverde</option><option>Bosque caducifolio templado</option>
+              <option>Bosque caducifolio mediterráneo</option><option>Bosque esclerófilo mediterráneo</option>
+              <option>Bosque espinoso mediterráneo</option><option>Bosque resinoso (coníferas)</option>
+              <option>Bosque laurifolio (Valdiviano)</option><option>Matorral esclerófilo</option>
+              <option>Matorral espinoso</option><option>Matorral bajo andino</option>
+              <option>Matorral bajo desértico</option><option>Estepa alto-andina</option>
+              <option>Estepa patagónica</option><option>Desierto absoluto</option><option>Desierto costero</option>
+              <option>Pradera / pastizal</option>
+            </optgroup>
+            <optgroup label="Acuáticos / húmedos">
+              <option>Río / estero</option><option>Lago / laguna</option><option>Ñadi</option>
+              <option>Mallín / vega</option><option>Turbera</option><option>Pitranto</option>
+              <option>Marisma</option><option>Estuario</option><option>Intermareal rocoso</option>
+              <option>Intermareal arenoso</option><option>Submareal</option>
+              <option>Humedal artificial (embalse/tranque/canal)</option>
+            </optgroup>
+            <option>Urbano / antrópico</option>
+            <option value="__otro__">Otro (especificar)</option>
+          </select>
+          <input type="text" id="ss-habitat-otro" spellcheck="true" list="dl-habitat-otro" placeholder="Especifica el hábitat" style="display:none; margin-top:7px;"><datalist id="dl-habitat-otro"></datalist>
+          <span class="campo-ayuda">Se asigna a cada registro nuevo de Recolección y Observación. Si cambia durante la salida, cámbialo aquí.</span>
+        </div>
+
+        <div class="bloque-subtitulo" style="margin-top:14px;">Contexto adicional</div>
+        <div class="field"><label>Institución / N° permiso de colecta</label><input type="text" id="ss-institucion" spellcheck="true" list="dl-ss-institucion"><datalist id="dl-ss-institucion"></datalist></div>
+        <div class="field"><label>Condiciones climáticas generales</label><input type="text" id="ss-clima" spellcheck="true" list="dl-ss-clima"><datalist id="dl-ss-clima"></datalist></div>
+        <div class="field"><label>Notas</label><textarea id="ss-notas" spellcheck="true"></textarea></div>
+        </div>
+
+        <div class="bloque" id="sesion-mas-opciones" style="display:none;"><div id="sesion-mapa-asoc"></div></div>
+
+        <button type="button" class="btnfull btn-primary" id="btn-guardar-sesion" style="margin-top:6px;">💾 Guardar datos de la sesión</button>
+        <button type="button" class="btnfull btn-secondary" id="btn-descartar-sesion-nueva" style="display:none; margin-top:8px;">Descartar sesión nueva</button>
+        <button type="button" class="btnfull btn-danger" id="btn-borrar-sesion" style="display:none; margin-top:8px;">🗑 Borrar esta sesión</button>
+      </div>
+    </details>
     <details class="filtros-det filtro-lista" id="det-filtros">
       <summary id="sum-filtros">🔎 Buscar y filtrar</summary>
       <div class="filtros-cuerpo">
+        <input type="search" class="search" id="buscador" placeholder="Buscar taxón, código, referencia...">
+        <div class="filtros-fila">
+          <span class="filtros-rotulo">Vistas:</span>
+          <button type="button" class="mini-btn vista-btn on" id="btn-vista-libreta">📋 Libreta</button>
+          <button type="button" class="mini-btn vista-btn" id="btn-vista-bitacora" title="Abre la bitácora del proyecto activo">📖 Bitácora</button>
+        </div>
+        <div class="chipbar" id="chipbar"></div>
         <div class="filtros-fila">
           <span class="filtros-rotulo">Ordenar:</span>
           <button type="button" class="mini-btn btn-nivel-orden" id="btn-nivel-proyectos" data-nivel="proyectos">🧭 Proyectos</button>
@@ -1048,8 +1059,6 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
           <span class="filtros-rotulo">Mover o borrar varios registros:</span>
           <button type="button" class="mini-btn" id="btn-seleccionar">☑ Seleccionar</button>
         </div>
-        <input type="search" class="search" id="buscador" placeholder="Buscar taxón, código, referencia...">
-        <div class="chipbar" id="chipbar"></div>
       </div>
     </details>
     <div id="lista-registros"></div>
@@ -1451,9 +1460,8 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 <div class="screen" id="s-mapa"></div>
 
 <div class="navbar">
-  <button class="navbtn on" data-s="sesion"><span class="ic">🧭</span>Sesión</button>
   <button class="navbtn oculto" data-s="form"><span class="ic">➕</span>Nuevo</button>
-  <button class="navbtn" data-s="lista"><span class="ic">📋</span>Registros</button>
+  <button class="navbtn on" data-s="lista"><span class="ic">📋</span>Registros</button>
   <button class="navbtn oculto" data-s="mapa"><span class="ic">🗺️</span>Mapa</button>
   <button class="navbtn" data-s="exportar"><span class="ic">📊</span>Exportar</button>
   <button class="navbtn" data-s="config"><span class="ic">⚙️</span>Config</button>
@@ -1511,7 +1519,7 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
     <h3>✅ Datos generales guardados</h3>
     <p style="font-size:.95rem; line-height:1.5; margin:0 0 16px;">La información de la sesión quedó guardada. Ya puedes comenzar a registrar tus recolecciones u observaciones.</p>
     <button type="button" class="btnfull btn-primary" id="btn-confirm-ir-nuevo">➕ Iniciar registro / observación</button>
-    <button type="button" class="btnfull btn-secondary" id="btn-confirm-quedarme" style="margin-bottom:0;">Quedarme en Sesión</button>
+    <button type="button" class="btnfull btn-secondary" id="btn-confirm-quedarme" style="margin-bottom:0;">Quedarme aquí</button>
   </div>
 </div>
 
@@ -4149,7 +4157,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-02 · v2.100";
+var APP_BUILD = "2026-12-02 · v2.101";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -4216,7 +4224,7 @@ function sesionVacia(){
 }
 
 var state = {
-  currentView: "sesion",
+  currentView: "lista",
   consultaId: null,       // id del registro que se está mostrando en la vista de consulta (solo lectura)
   consultaVolverA: null,  // "mapa" si el registro se abrió desde el mapa (el botón Volver regresa allí)
   volverConsultaId: null, // si se editó desde la vista de consulta, id al que volver tras guardar
@@ -4244,7 +4252,7 @@ var state = {
 };
 function sesionActiva(){ return state.sesiones.find(function(s){ return s.id===state.sesionActivaId; }) || null; }
 function ultimaSesion(){ return state.sesiones.slice().sort(function(a,b){ return (b.creada||"").localeCompare(a.creada||""); })[0] || null; }
-// Sin sesión activa (tras Finalizar), la pestaña Sesión muestra la última sesión cerrada
+// Sin sesión activa (tras Finalizar), Gestión de sesiones muestra la última sesión cerrada
 function sesionEnPantalla(){
   if(state.sesionBorrador && state.sesionBorrador.id===state.sesionEnPantallaId) return state.sesionBorrador;
   return state.sesiones.find(function(s){ return s.id===state.sesionEnPantallaId; }) || sesionActiva() || ultimaSesion() || state.sesionBorrador || null;
@@ -4269,7 +4277,7 @@ function guardarBorradorSesion(){
   try{ localStorage.removeItem(LSK.sesBorr); }catch(e){}
   return true;
 }
-// Sin sesión activa no se puede registrar: avisa y lleva a la pestaña Sesión para crear y guardar una (o reactivar otra).
+// Sin sesión activa no se puede registrar: avisa y lleva a Gestión de sesiones (en Registros) para crear y guardar una (o reactivar otra).
 function exigirSesionActiva(){
   if(visorActivo){ bloqueadoPorVisor(); return false; }
   if(sesionActiva()) return true;
@@ -4900,6 +4908,9 @@ function actualizarAvisoCodigo(){
 function irA(view, opts){
   if(visorActivo && (view==="form" || view==="exportar" || view==="config")){ toast("Estás consultando un respaldo: usa «Salir» o «Importar a mi libreta…» de la barra superior", 3800); return; }
   var idResaltar = null;
+  /* v2.101: ya no existe la pestaña Sesión; irA("sesion") abre «Gestión de sesiones» dentro de Registros */
+  var abrirSes = false;
+  if(view==="sesion"){ view = "lista"; abrirSes = true; }
   document.querySelectorAll(".screen").forEach(function(v){ v.classList.remove("on"); });
   document.querySelectorAll(".navbtn").forEach(function(b){ b.classList.remove("on"); });
   document.getElementById("s-"+view).classList.add("on");
@@ -4926,14 +4937,23 @@ function irA(view, opts){
     }
     renderLista(idResaltar);
   }
-  if(view!=="sesion") state.sesionEditando = false;
-  if(view==="sesion") renderSesion();
+  if(!abrirSes) state.sesionEditando = false;
+  if(view==="lista"){
+    renderSesion();
+    var dSes = document.getElementById("det-sesiones");
+    if(dSes && abrirSes) dSes.open = true;
+  }
   if(view==="exportar") renderExportar();
   if(view==="config") renderConfig();
   if(view==="consulta") renderConsulta(state.consultaId);
   if(view==="bitacora") renderBitacora();
   if(window.MapaPro){ if(view==="mapa") MapaPro.alMostrar(); else MapaPro.alOcultar(); }
-  if(view==="lista") irBajarFinal(idResaltar); else irSubirInicio();
+  if(abrirSes){
+    irSubirInicio();
+    var dS2 = document.getElementById("det-sesiones");
+    if(dS2 && dS2.scrollIntoView) setTimeout(function(){ dS2.scrollIntoView({block:"start"}); }, 30);
+  }
+  else if(view==="lista") irBajarFinal(idResaltar); else irSubirInicio();
   if(!(opts && opts.sinHistorial)) registrarVistaEnHistorial(view);
   actualizarBarraSeleccion();
   actualizarWakeLock();
@@ -5000,7 +5020,7 @@ function armarHistorialApp(){
   if(historialListo) return;
   // Se arma con el primer gesto real del usuario: los navegadores móviles ignoran al retroceder las
   // entradas creadas sin interacción previa.
-  if(empujarEntradaHistorial(state.currentView || "sesion")) historialListo = true;
+  if(empujarEntradaHistorial(state.currentView || "lista")) historialListo = true;
   EVENTOS_ARMADO_HISTORIAL.forEach(function(ev){ document.removeEventListener(ev, armarHistorialApp, true); });
 }
 function iniciarHistorialApp(){
@@ -5152,7 +5172,7 @@ function aplicarModoEdicionSesion(){
   document.getElementById("ss-habitat").disabled = !editando;
   document.getElementById("ss-viaje").disabled = !editando;
   document.getElementById("ss-habitat-otro").readOnly = !editando;
-  document.getElementById("s-sesion").classList.toggle("sesion-consulta", !editando);
+  document.getElementById("det-sesiones").classList.toggle("sesion-consulta", !editando);
   document.getElementById("btn-editar-sesion").style.display = editando ? "none" : "";
   document.getElementById("btn-guardar-sesion").style.display = editando ? "" : "none";
   document.getElementById("btn-descartar-sesion-nueva").style.display = (s.borrador && editando) ? "" : "none";
@@ -5459,8 +5479,8 @@ document.getElementById("btn-borrar-sesion").addEventListener("click", function(
 function renderChips(){
   var box = document.getElementById("chipbar");
   var html = '<div class="chip'+(state.filtroTipo===""?" on":"")+'" data-t="">Todos</div>';
-  Object.keys(TIPOS).forEach(function(k){
-    if(k==="conteo") return;
+  ["coleccion","nota","observacion","medicion"].forEach(function(k){
+    if(!TIPOS[k]) return;
     html += '<div class="chip'+(state.filtroTipo===k?" on":"")+'" data-t="'+k+'">'+TIPOS[k].ic+' '+TIPOS[k].label+'</div>';
   });
   box.innerHTML = html;
@@ -5728,7 +5748,7 @@ function renderListaTarjetas(lista, justSavedId){
     if(indicePorSesion[s.id]===undefined){ indicePorSesion[s.id] = grupos.length; grupos.push({sesionId:s.id, registros:[]}); }
   });
   if(!grupos.length){
-    cont.innerHTML = htmlDraft + (hayFiltroRegistros() ? '' : conViajes([], function(){ return ""; }, true, true)) + '<div class="empty"><div class="ic">🧭</div>Aún no hay registros.<br>Crea una sesión en la pestaña Sesión y luego toca «➕ Nuevo registro».</div>';
+    cont.innerHTML = htmlDraft + (hayFiltroRegistros() ? '' : conViajes([], function(){ return ""; }, true, true)) + '<div class="empty"><div class="ic">🧭</div>Aún no hay registros.<br>Crea una sesión en «Gestión de sesiones» (arriba) y luego toca «➕ Nuevo registro».</div>';
   } else {
     grupos.sort(function(ga,gb){ return comparadorSesionesPorCriterio(state.ordenSesionesRegistros)(sesionPorId(ga.sesionId), sesionPorId(gb.sesionId)); });
     cont.innerHTML = htmlDraft + conViajes(grupos, function(g){
@@ -5740,12 +5760,15 @@ function renderListaTarjetas(lista, justSavedId){
       var btnNuevo = (g.sesionId===state.sesionActivaId)
         ? '<button type="button" class="btn-nuevo-reg" data-nuevo-reg="1" title="Agregar un registro a la sesión activa">➕ Nuevo registro</button>'
         : ((sesG && !sesG.borrador) ? '<button type="button" class="btn-activar-ses" data-activar-ses="'+escapeHtml(g.sesionId)+'" title="Activar esta sesión para agregarle registros">▶ Activar</button>' : '');
+      /* v2.101: fila 1 = Finalizar (izq.) + Colapsar (der.); fila 2 = «Nuevo registro» grande en la mitad derecha (solo sesión activa) */
+      var esActG = (g.sesionId===state.sesionActivaId);
       var accHtml = modoSeleccion
-        ? ('<span class="sa-izq">'+(g.registros.length ? '<button type="button" class="btn-colapsar-sesion" data-sel-todos="'+escapeHtml(g.sesionId)+'">☑ Todos</button>' : '')+'</span><span class="sa-der">'+btnColapsar+'</span>')
-        : ('<span class="sa-izq">'+botonFinalizarInlineHtml(g.sesionId)+restaurarHtml+'</span><span class="sa-der">'+btnColapsar+btnNuevo+'</span>');
+        ? ('<span class="sa-fila"><span class="sa-izq">'+(g.registros.length ? '<button type="button" class="btn-colapsar-sesion" data-sel-todos="'+escapeHtml(g.sesionId)+'">☑ Todos</button>' : '')+'</span><span class="sa-der">'+btnColapsar+'</span></span>')
+        : ('<span class="sa-fila"><span class="sa-izq">'+botonFinalizarInlineHtml(g.sesionId)+restaurarHtml+'</span><span class="sa-der">'+(esActG ? '' : btnNuevo)+btnColapsar+'</span></span>'
+           + (esActG ? '<span class="sa-fila sa-fila-nuevo">'+btnNuevo+'</span>' : ''));
       var headerHtml = '<div class="narr-sesion-header">' +
         '<span class="narr-sesion-titulo">'+escapeHtml(etiquetaSesionCorta(g.sesionId))+' <span class="cnt">('+g.registros.length+')</span>'+(function(){ var rg = rangoNumerosSesion(g.sesionId); return rg ? ' <span class="rango-ses" title="Números de campo de esta sesión">'+escapeHtml(rg)+'</span>' : ''; })()+'</span>' +
-        '<span class="narr-sesion-acciones">'+accHtml+'</span>' +
+        '<span class="narr-sesion-acciones sa-col">'+accHtml+'</span>' +
       '</div>';
       if(colapsada) return headerHtml;
       var registrosOrdenados = ordenarRegistrosVista(g.sesionId, g.registros);
@@ -6339,10 +6362,9 @@ function descargarBlobArchivo(blob, nombre){
 }
 function refrescarVistasViaje(){
   var v = state.currentView;
-  if(v==="lista") renderLista();
+  if(v==="lista"){ renderLista(); renderSesion(); }
   else if(v==="exportar") renderExportar();
   else if(v==="bitacora") renderBitacora();
-  else if(v==="sesion") renderSesion();
 }
 
 /* ---------- Ventana genérica (texto y/o lista de opciones) ---------- */
@@ -7254,7 +7276,7 @@ function finalizarSesionActiva(){
   if(bloqueadoPorVisor()) return;
   var pendiente = (state.draft && !state.draft._viendo && sesionActiva() && state.draft.sesionId===sesionActiva().id)
     ? "\n\nHay un registro sin guardar en curso: se descartará." : "";
-  if(!confirm("¿Finalizar la sesión activa?\n\nQueda guardada con todos sus registros y accesible desde el selector de la pestaña Sesión. La app queda sin sesión activa hasta que pulses \"Nueva sesión\" (o toques \"Nuevo\", que crea una sesión nueva automáticamente)."+pendiente)) return;
+  if(!confirm("¿Finalizar la sesión activa?\n\nQueda guardada con todos sus registros y accesible desde el selector de «Gestión de sesiones» (pestaña Registros). La app queda sin sesión activa hasta que pulses \"Nueva sesión\" (o toques \"Nuevo\", que crea una sesión nueva automáticamente)."+pendiente)) return;
   cerrarSesionActiva();
   irA("sesion");
 }
@@ -7367,7 +7389,7 @@ function moverRegistros(ids, destino, renumerar){
   }
   if(sesionDestinoId) listaSesionesColapsadas.delete(sesionDestinoId);
   salirSeleccion();
-  toast(ids.length+" registro(s) movido(s)"+(esNueva?" a una nueva sesión (archivada): complétala en la pestaña Sesión":"")+(renumerar?" y renumerados":""), 3800);
+  toast(ids.length+" registro(s) movido(s)"+(esNueva?" a una nueva sesión (archivada): complétala en Gestión de sesiones (pestaña Registros)":"")+(renumerar?" y renumerados":""), 3800);
   renderLista();
 }
 
@@ -10761,7 +10783,7 @@ function actualizarPreviewLocalidad(){
   var p = (document.getElementById("f-localidad-especifica").value || "").trim();
   var z = (s.zona || "").trim();
   var txt = (p && z) ? (p + ", " + z) : (p || z);
-  el.textContent = txt ? "Localidad general aporta las unidades territoriales superiores" : "Define la localidad general en la pestaña Sesión.";
+  el.textContent = txt ? "Localidad general aporta las unidades territoriales superiores" : "Define la localidad general en Gestión de sesiones (pestaña Registros).";
 }
 function canonizarCampoLocEst(c){
   var el = document.getElementById(c.input);
@@ -12787,8 +12809,8 @@ function mapaGuardarCfg(c){ return setLS(MAPA_CFG_KEY, JSON.stringify(c)); }
 function mapaInstalados(){ try{ return JSON.parse(localStorage.getItem(MAPA_IDX_KEY) || "{}") || {}; }catch(e){ return {}; } }
 function mapaPestanaVisible(){ return true; }   // v2.88: la pestaña Mapa es permanente
 function navOrderActual(){
-  if(visorActivo){ var ov = ["sesion","lista"]; if(mapaPestanaVisible()) ov.push("mapa"); return ov; }
-  var o = ["sesion","form","lista"];
+  if(visorActivo){ var ov = ["lista"]; if(mapaPestanaVisible()) ov.push("mapa"); return ov; }
+  var o = ["form","lista"];
   if(mapaPestanaVisible()) o.push("mapa");
   o.push("exportar","config");
   return o;
@@ -12797,7 +12819,7 @@ function actualizarPestanaMapa(){
   var vis = mapaPestanaVisible();
   var b = document.querySelector('.navbtn[data-s="mapa"]');
   if(b) b.classList.toggle("oculto", !vis);
-  if(!vis && state.currentView==="mapa") irA("sesion");
+  if(!vis && state.currentView==="mapa") irA("lista");
 }
 (function(){
   var cont = document.getElementById("sesion-mapa-asoc"), det = document.getElementById("sesion-mas-opciones");
@@ -13090,13 +13112,13 @@ function init(){
   document.getElementById("modal-confirm-sesion").classList.remove("on");
   aplicarTema(localStorage.getItem("libretacampo_tema") || "");
   cargar();
-  var vistasRestaurables = ["sesion","lista","exportar","config"];
+  var vistasRestaurables = ["lista","exportar","config"];
   var ultimaVista = null;
   try{ ultimaVista = sessionStorage.getItem("libretacampo_ultima_vista"); }catch(e){}
   iniciarHistorialApp();
   var nFechas = registrosConFechaDesfasada().length;
   if(nFechas) setTimeout(function(){ toast("⚠️ "+nFechas+" registro(s) con fecha posiblemente desfasada. Revísalos en la pestaña Exportar", 6500); }, 900);
-  irA(vistasRestaurables.indexOf(ultimaVista)>=0 ? ultimaVista : "sesion", {sinHistorial:true});
+  irA(vistasRestaurables.indexOf(ultimaVista)>=0 ? ultimaVista : "lista", {sinHistorial:true});
   sincronizarVistaHistorial();
 }
 
