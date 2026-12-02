@@ -36,6 +36,7 @@
 #mp-panel-tracks .mp-btn:last-child{margin-bottom:0;}
 #mp-panel-tracks .mp-btn:disabled{opacity:.5; cursor:default;}
 .mp-gps-btn{position:absolute; right:8px; bottom:14px; width:56px; height:56px; min-width:56px; padding:0; border-radius:50%; font-size:1.6rem; background:var(--verde); color:#fff; border-color:#fff; z-index:2; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; transition:transform .15s;}
+.mp-norte-btn{position:absolute; right:14px; bottom:80px; width:44px; height:44px; min-width:44px; padding:0; border-radius:50%; z-index:2; display:flex; align-items:center; justify-content:center; touch-action:manipulation;}
 .mp-gps-btn.sin-gps{background:var(--card); color:var(--verde); border-color:var(--verde); opacity:.85;}
 .mp-gps-btn.pulsando{transform:scale(1.18); box-shadow:0 0 0 6px rgba(46,125,50,.35);}
 .mp-gps-btn.buscando{animation:mpbusca 1s infinite;}
@@ -140,6 +141,9 @@
 /* ---- v2.52: bloqueo de pantalla durante la grabación (casi negro, para ahorrar batería y evitar toques accidentales) ---- */
 #mp-bq{position:fixed; inset:0; z-index:3000; background:#000; color:#8d8d8d; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;}
 #mp-bq.on{display:flex;}
+#mp-bq-hora{font-size:3.6rem; font-weight:700; color:#b9b9b9; letter-spacing:.02em; font-variant-numeric:tabular-nums; line-height:1;}
+#mp-bq-fecha{font-size:1.05rem; color:#8d8d8d; margin-top:-6px;}
+#mp-bq-fecha::first-letter{text-transform:uppercase;}
 #mp-bq-estado{font-size:1.15rem; font-weight:700; color:#a9a9a9;}
 #mp-bq-det{font-size:.9rem; color:#7a7a7a;}
 #mp-bq-det.mala{color:#c9824a; font-weight:700;}

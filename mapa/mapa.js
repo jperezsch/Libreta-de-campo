@@ -964,14 +964,32 @@ function alternarPantalla() {
   if (nuevo) { pedirPantalla(); LC.toast("🔆 La pantalla no se apagará mientras grabas", 3500); }
   else { if (!grab.bloq) soltarPantalla(); LC.toast("⚠️ La pantalla podrá apagarse y el GPS dejar de registrar el recorrido", 4500); }
 }
-async function pedirPantalla() {
-  try {
-    if (!grab.rc || (!pantallaPref() && !grab.bloq) || !navigator.wakeLock || grab.wake) return;
-    grab.wake = await navigator.wakeLock.request("screen");
-    grab.wake.addEventListener("release", function () { grab.wake = null; });
-  } catch (e) { grab.wake = null; }
+/* v2.100: la pantalla encendida es más robusta. El sistema puede soltar el seguro de pantalla (ahorro de batería, cambios de foco) y antes no se volvía a pedir mientras la página seguía visible:
+   ahora se vuelve a pedir al instante si lo sueltan, y cada 3 s el vigilante lo comprueba. Además, un video negro de 2 píxeles en bucle actúa de respaldo (técnica de NoSleep): mientras reproduce, Chrome no apaga la pantalla. */
+var NOSLEEP_WEBM = "data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAKyEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggKc7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYgCkqwI7OneS5yBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAvrwgDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYgCkqwI7OneS2fIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVA9+eBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiFhIgCAgAMDWAA/v+rUICjlYEAyACxAQABEBAAGAAYWC/0AAgAAKOVgQGQALEBAAEQEAAYABhYL/QACAAAo5WBAlgAsQEAARAQABgAGFgv9AAIAACjlYEDIACxAQABEBAAGAAYWC/0AAgAAKOVgQPoALEBAAEQEAAYABhYL/QACAAAo5WBBLAAsQEAARAQABgAGFgv9AAIAACjlYEFeACxAQABEBAUYABhYL/QACAAAKOVgQZAALEBAAEQEAAYABhYL/QACAAAo5WBBwgAsQEAARAQABgAGFgv9AAIAAAcU7trkbuPs4EAt4r3gQHxggGf8IED";
+function pantallaDeseada() { return !!(grab.rc && (pantallaPref() || grab.bloq)); }
+function videoDespierto(on) {
+  var v = $("mp-nosleep");
+  if (!on) { if (v) { try { v.pause(); } catch (e) {} } return; }
+  if (!v) {
+    v = document.createElement("video"); v.id = "mp-nosleep"; v.muted = true; v.loop = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true");
+    v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1;";
+    v.src = NOSLEEP_WEBM; document.body.appendChild(v);
+  }
+  if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
 }
-function soltarPantalla() { try { if (grab.wake) grab.wake.release(); } catch (e) {} grab.wake = null; }
+async function pedirPantalla() {
+  if (!pantallaDeseada()) return;
+  videoDespierto(true);
+  try {
+    if (!navigator.wakeLock || grab.wake || grab.pidiendoWake || document.visibilityState === "hidden") return;
+    grab.pidiendoWake = true;
+    var w = await navigator.wakeLock.request("screen");
+    grab.pidiendoWake = false; grab.wake = w;
+    w.addEventListener("release", function () { if (grab.wake === w) grab.wake = null; if (pantallaDeseada()) setTimeout(pedirPantalla, 400); });
+  } catch (e) { grab.wake = null; grab.pidiendoWake = false; }
+}
+function soltarPantalla() { try { if (grab.wake) grab.wake.release(); } catch (e) {} grab.wake = null; if (!pantallaDeseada()) videoDespierto(false); }
 function grabPunto(p) {
   var rc = grab.rc; if (!rc) return;
   var c = p.coords, acc = (typeof c.accuracy === "number" && c.accuracy > 0) ? c.accuracy : 999;
@@ -1002,6 +1020,7 @@ function vigilarGrab() {
   guardarGrab(false);
   var ref = Math.max(grab.ultimoFixTs || 0, grab.rearmadoTs || 0, grab.rc.inicioTs || 0);
   if (Date.now() - ref > GRAB_WATCHDOG_T) { armarWatchGrab(); grab.rearmados++; }
+  if (pantallaDeseada()) pedirPantalla();   /* v2.100: si el sistema soltó el seguro de pantalla, se vuelve a pedir */
   if (!grab.bloq) { chipGrab(); refrescarRecorridos(false); }
 }
 function iniciarGrabacion() {
@@ -1027,8 +1046,8 @@ function detenerGrabacion(sinPreguntar) {
   if (grab.bloq) { LC.toast("Desbloquea la pantalla para detener la grabación"); return; }
   if (!sinPreguntar && !confirm("¿Detener y guardar el " + rc.nombre.toLowerCase() + "? (" + textoRecorrido(rc) + ")")) return;
   if (grab.watch != null) { try { navigator.geolocation.clearWatch(grab.watch); } catch (e) {} }
-  clearInterval(grab.timer); soltarPantalla();
-  grab.watch = null; grab.timer = null; grab.rc = null;
+  clearInterval(grab.timer);
+  grab.watch = null; grab.timer = null; grab.rc = null; soltarPantalla(); videoDespierto(false);
   rc.enCurso = false; rc.finTs = Date.now();
   if ((rc.puntos || []).length < 2) {
     LC.state.recorridos = LC.state.recorridos.filter(function (x) { return x.id !== rc.id; });
@@ -1056,6 +1075,7 @@ function construirBloqueo() {
   var o = $("mp-bq"); if (o) return o;
   o = document.createElement("div"); o.id = "mp-bq"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Pantalla bloqueada durante la grabación");
   o.innerHTML =
+    '<div id="mp-bq-hora"></div><div id="mp-bq-fecha"></div>' +
     '<div id="mp-bq-estado"></div><div id="mp-bq-det"></div><div id="mp-bq-msg"></div>' +
     '<button type="button" id="mp-bq-btn" aria-label="Mantén presionado para desbloquear">' +
       '<svg viewBox="0 0 100 100" width="132" height="132" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#333" stroke-width="6"/><circle id="mp-bq-anillo" cx="50" cy="50" r="45" fill="none" stroke="#6fbf73" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7" transform="rotate(-90 50 50)"/></svg>' +
@@ -1086,6 +1106,9 @@ function construirBloqueo() {
 function actualizarBloqueo() {
   var rc = grab.rc; if (!rc || !grab.bloq) return;
   var est = $("mp-bq-estado"), det = $("mp-bq-det"); if (!est || !det) return;
+  var ahoraD = new Date(), eh = $("mp-bq-hora"), ef = $("mp-bq-fecha");   /* v2.100: hora y fecha actuales para no tener que desbloquear */
+  if (eh) eh.textContent = ahoraD.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  if (ef) ef.textContent = ahoraD.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   est.textContent = "● Grabando · " + textoDistancia(rc.distanciaM || 0) + " · " + textoDuracion(Date.now() - rc.inicioTs);
   var edad = grab.ultimoFixTs ? Math.round((Date.now() - grab.ultimoFixTs) / 1000) : null;
   var sinSenal = edad == null || edad > 20;
@@ -1657,7 +1680,8 @@ function crearMapa() {
     attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0
   });
   map.on("rotate", function () { actualizarNorte(); pintarRosa(); });
-  map.touchZoomRotate.disableRotation();   /* v2.91: fuera de la navegación el mapa no gira; durante la navegación con norte arriba sí */
+  /* v2.100: el mapa se gira a voluntad con dos dedos (en v2.91 se había desactivado fuera de la navegación). Solo se bloquea en navegación con «objetivo arriba», donde el mapa gira solo. */
+  map.touchZoomRotate.enableRotation();
   map.on("rotatestart", function (e) {
     if (e && e.originalEvent && rumbo.activo) { apagarRumbo(false); LC.toast("Giro manual: rumbo arriba apagado"); }
   });
@@ -2088,7 +2112,7 @@ function iniciarNavegacion(dest, ruta) {
 function terminarNavegacion() {
   var estaba = nav && nav.arriba;
   nav = null; actualizarNavegacion(); refrescarNavMapa();
-  if (map && map.touchZoomRotate) { try { map.touchZoomRotate.disableRotation(); } catch (e) {} }
+  if (map && map.touchZoomRotate) { try { map.touchZoomRotate.enableRotation(); } catch (e) {} }
   if (map && mapaListo && !estaba && Math.abs(map.getBearing()) > 1) map.easeTo({ bearing: 0, duration: 300 });
   pintarRosa();
   if (estaba && map && mapaListo) map.easeTo({ bearing: 0, duration: 300 });   /* al terminar, el mapa vuelve al norte */
@@ -3258,6 +3282,7 @@ function construirPantalla() {
         '<button type="button" class="mp-btn chico" id="mp-pantalla">🔆 Pantalla encendida</button>' +
       '</div>' + btnTb("mp-tracks", "⏺", "Tracks") +
     '</div>' +
+    '<button type="button" class="mp-btn mp-norte-btn" id="mp-norte" aria-label="El mapa está girado. Toca para poner el norte arriba" style="display:none"><svg viewBox="-20 -20 40 40" width="30" height="30" aria-hidden="true"><g id="mp-norte-g"><polygon points="0,-16 7,2 -7,2" fill="#c0392b"/><polygon points="0,16 7,-2 -7,-2" fill="#8a8a8a"/><circle r="2.5" fill="#fff"/></g></svg></button>' +
     '<button type="button" class="mp-btn mp-gps-btn sin-gps" id="mp-centrar" aria-label="Centrar en mi ubicación. Mantén presionado para guardar un punto aquí">◎</button>' +
     '<div id="mp-leyenda" role="group" aria-label="Tipos de punto: toca para mostrar u ocultar"></div>' +
     '<div id="mp-aviso"></div>' +
@@ -3293,6 +3318,7 @@ function construirPantalla() {
   botonEtiquetas();
   $("mp-chip-grab").onclick = function () { detenerGrabacion(false); };
   $("mp-pantalla").onclick = alternarPantalla; botonPantalla();
+  $("mp-norte").onclick = function () { if (rumbo.activo) apagarRumbo(true); else if (map && mapaListo) map.easeTo({ bearing: 0, duration: 300 }); };   /* v2.100: el mapa se gira con los dedos; este botón (visible solo si está girado) pone el norte arriba */
   $("mp-bloqueo").onclick = function () { panelTracks(false); bloquear(); };
   construirLeyenda();
   $("mp-chip-rec").onclick = function () { LC.abrirRegistro(); };   /* vuelve a la Observación que se está grabando */
