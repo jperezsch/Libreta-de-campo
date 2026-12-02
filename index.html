@@ -593,7 +593,7 @@ html[data-tema="noche"] .stat .n{color:var(--verde);}
 .sug-x{flex:0 0 auto; width:44px; height:44px; border-radius:10px; border:1.5px solid var(--borde); background:var(--card); color:#c0392b; font-size:1.1rem; cursor:pointer;}
 .chip-sug.quitando{background:#c0392b; border-color:#c0392b; color:#fff;}
 .chip-sug.on{background:var(--verde); border-color:var(--verde); color:#fff; font-weight:700;}
-.chips-sug{gap:8px;}
+
 .preview-loc{display:block; font-size:.76rem; color:var(--texto-sec); margin-top:6px;}
 .cons-flecha{position:fixed; top:50%; transform:translateY(-50%); z-index:30; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.1rem; line-height:1; padding:0 0 4px; color:#fff; background:rgba(30,64,41,.55); border:2px solid rgba(255,255,255,.55); box-shadow:0 1px 6px rgba(0,0,0,.28); opacity:.85; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;}
 .cons-flecha:active{opacity:1; background:rgba(30,64,41,.8);}
@@ -681,6 +681,23 @@ html[data-tema="noche"] .comp-n{color:#0f1a13;}
 .comp-tejido-lab input{width:22px; height:22px; flex:none;}
 .det-discreto>summary{font-size:.82rem; color:var(--texto-sec); cursor:pointer; padding:6px 0; margin-bottom:4px;}
 .det-discreto.simple>summary{display:none;}
+/* v2.101: primer taxón con el aspecto de las filas de la muestra mixta, y «Otros datos» como desplegable discreto */
+#f-taxon-libre, #f-nind{font-size:.95rem; padding-left:10px; padding-right:6px; text-overflow:ellipsis;}
+#f-nind{text-align:center;}
+.ident-principal .ident-label{display:none; font-size:.82rem; margin:2px 0 6px;}
+.ident-principal:not(.simple) .ident-label{display:block;}
+.ident-principal:not(.simple) .ident-n{display:none;}
+.ident-principal{margin:4px 0 8px;}
+.det-otros{margin:2px 0 8px;}
+.det-otros > summary{display:list-item; font-size:.82rem; color:var(--texto-sec); cursor:pointer; padding:6px 2px; margin:0;}
+.det-otros[open] > summary{margin-bottom:6px;}
+/* sugerencias discretas de Localidad específica y Estación */
+.chips-sug{flex-wrap:nowrap; align-items:center; gap:6px; margin-top:5px;}
+.chips-sug.abierto{flex-wrap:wrap;}
+.chip-sug{font-size:.8rem; min-height:30px; padding:3px 11px; border-width:1px; border-color:var(--borde); background:transparent; color:var(--texto-sec); font-weight:500; flex:0 1 auto; min-width:0; max-width:44%;}
+.chips-sug.abierto .chip-sug{max-width:100%;}
+.chip-sug.on{background:var(--verde-cl); border-color:var(--verde); color:var(--verde-osc); font-weight:600;}
+.chip-mas{flex:none; font-size:.78rem; min-height:30px; padding:3px 11px; border-radius:20px; border:1px dashed var(--borde); background:transparent; color:var(--texto-sec); cursor:pointer;}
 .comp-detalle summary{font-size:.82rem; color:var(--texto-sec); cursor:pointer; padding:6px 0;}
 .comp-det{color:var(--texto-sec); font-size:.82rem;}
 .comp-resumen{margin:6px 0 8px; font-size:.82rem; color:var(--texto-sec);}
@@ -1181,6 +1198,67 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
     <div id="fotos-lista"></div>
     </div>
 
+    <div id="identificacion-individual" class="bloque">
+    <div class="section-title"><span class="n">🔎</span>Identificación <button type="button" class="ayuda-q" data-ayuda="ayuda-identificacion" aria-label="Ayuda sobre Identificación" aria-expanded="false">?</button></div>
+    <div class="ayuda-txt" id="ayuda-identificacion">Nombre preliminar más inclusivo posible. Registra detalles o aclaraciones en <b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Observaciones y notas</b>.</div>
+    <div class="muestra-tabs" id="muestra-tabs" role="tablist" style="display:none;">
+      <button type="button" class="muestra-tab on" role="tab" data-mixta="0" aria-selected="true">Muestra simple<small>(único taxón)</small></button>
+      <button type="button" class="muestra-tab" role="tab" data-mixta="1" aria-selected="false">Muestra mixta<small>(múltiples taxones)</small></button>
+    </div>
+    <input type="checkbox" id="f-compuesta" style="display:none" tabindex="-1" aria-hidden="true">
+    <div class="comp-fila ident-principal simple" id="ident-principal">
+      <label id="label-taxon-libre" class="ident-label">Taxón / descripción</label>
+      <div class="comp-linea">
+        <span class="comp-n ident-n" aria-hidden="true">1</span>
+        <div class="field f-tax"><input type="text" id="f-taxon-libre" spellcheck="true" list="dl-taxon" placeholder="Nombre del taxón o descripción"><datalist id="dl-taxon"></datalist></div>
+        <div class="field f-n" id="campo-nind"><label id="label-nind" style="display:none;">N° individuos</label><input type="number" id="f-nind" min="0" inputmode="numeric" placeholder="N°" aria-label="N° individuos"></div>
+      </div>
+    </div>
+    <details id="det-met-cond" class="det-discreto det-otros"><summary>Otros datos de la muestra</summary>
+    <div class="switch-row" id="tejido-switch-row"><div>Muestra de tejido</div><input type="checkbox" id="f-tejido"></div>
+    <div id="habitat-microhabitat-principal">
+    <div class="field"><label>Microhábitat <button type="button" class="ayuda-q" style="margin-left:6px; vertical-align:middle;" data-ayuda="ayuda-microhabitat" aria-label="Ayuda sobre Microhábitat" aria-expanded="false">?</button></label>
+      <div class="ayuda-txt" id="ayuda-microhabitat">Lugar preciso dentro del hábitat donde vive o se refugia el organismo. Ej: hojarasca, bajo piedras, bajo cortezas, etc.</div>
+      <input type="text" id="f-referencia" spellcheck="true" list="dl-referencia"><datalist id="dl-referencia"></datalist></div>
+    <div class="field"><label>Interacciones <button type="button" class="ayuda-q" style="margin-left:6px; vertical-align:middle;" data-ayuda="ayuda-interacciones" aria-label="Ayuda sobre Interacciones" aria-expanded="false">?</button></label>
+      <div class="ayuda-txt" id="ayuda-interacciones">Ej: Asociaciones con hospederos, interacciones tróficas, etc.</div>
+      <textarea id="f-interacciones" spellcheck="true"></textarea></div>
+    </div>
+    <div id="metodo-principal" class="field" style="margin-top:0;"><label>Método de recolección</label>
+      <select id="f-metodo">
+        <option value="">—</option>
+        <option>Búsqueda directa</option><option>Cernido de hojarasca</option><option>Trampa pitfall</option>
+        <option>Trampa de luz</option><option>Red de golpeo (beating)</option><option>Red entomológica</option>
+        <option>Bajo rocas / troncos</option><option>Buceo / snorkel</option><option>Draga</option>
+        <option value="__otro__">Otro (especificar)</option>
+      </select>
+      <input type="text" id="f-metodo-otro" spellcheck="true" list="dl-metodo-otro" placeholder="Especifica el método" style="display:none; margin-top:7px;"><datalist id="dl-metodo-otro"></datalist>
+    </div>
+    <div class="field"><label id="label-condicion">Condición / conservación</label>
+      <select id="f-condicion">
+        <option value="">—</option>
+        <option value="seco">Seco</option>
+        <option value="etanol70">Etanol 70%</option>
+        <option value="etanol96">Etanol 96%</option>
+        <option value="etanol_absoluto">Etanol absoluto</option>
+        <option value="formaldehido">Formaldehído</option>
+        <option value="congelado">Congelado</option>
+        <option value="glicerina">Glicerina</option>
+        <option value="vivo">Vivo</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    </details>
+    <button type="button" class="btnfull btn-secondary" id="btn-otra-especie" style="margin-top:8px;">➕ Agregar otro taxón</button>
+    <div id="comp-wrap" style="display:none;">
+      <div class="comp-titulo">🧪 Taxones de la muestra <button type="button" class="ayuda-q" data-ayuda="ayuda-taxones" aria-label="Ayuda sobre los taxones de la muestra" aria-expanded="false">?</button></div>
+      <div class="ayuda-txt" id="ayuda-taxones">Todos comparten el mismo número de campo, punto, fecha y hora. En «Detalle» puedes darle a un taxón otra conservación, otro microhábitat u otro método de recolección; si lo dejas vacío, usa los de la muestra.</div>
+      <div class="comp-resumen" id="comp-resumen"></div>
+      <div id="comp-lista"></div>
+      <button type="button" class="btnfull btn-secondary" id="comp-agregar">➕ Agregar otro taxón</button>
+    </div>
+    </div>
+
     <div class="bloque" id="bloque-ubicacion">
     <div class="section-title" id="titulo-ubicacion"><span class="n">📍</span>Ubicación</div>
     <div id="seccion-ubicacion-general">
@@ -1254,62 +1332,6 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
     <div class="row2" id="fecha-hora-row" style="margin-top:14px; display:none;">
       <div class="field"><label>Fecha</label><input type="date" id="f-fecha"></div>
       <div class="field"><label>Hora</label><input type="text" id="f-hora"></div>
-    </div>
-    </div>
-
-    <div id="identificacion-individual" class="bloque">
-    <div class="section-title"><span class="n">🔎</span>Identificación <button type="button" class="ayuda-q" data-ayuda="ayuda-identificacion" aria-label="Ayuda sobre Identificación" aria-expanded="false">?</button></div>
-    <div class="ayuda-txt" id="ayuda-identificacion">Nombre preliminar más inclusivo posible. Registra detalles o aclaraciones en <b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Observaciones y notas</b>.</div>
-    <div class="muestra-tabs" id="muestra-tabs" role="tablist" style="display:none;">
-      <button type="button" class="muestra-tab on" role="tab" data-mixta="0" aria-selected="true">Muestra simple<small>(único taxón)</small></button>
-      <button type="button" class="muestra-tab" role="tab" data-mixta="1" aria-selected="false">Muestra mixta<small>(múltiples taxones)</small></button>
-    </div>
-    <input type="checkbox" id="f-compuesta" style="display:none" tabindex="-1" aria-hidden="true">
-<div class="field"><label id="label-taxon-libre">Taxón / descripción</label><input type="text" id="f-taxon-libre" spellcheck="true" list="dl-taxon"><datalist id="dl-taxon"></datalist></div>
-    <div class="field" id="campo-nind"><label id="label-nind">N° individuos</label><input type="number" id="f-nind" min="0"></div>
-    <button type="button" class="btnfull btn-secondary" id="btn-otra-especie" style="margin-top:8px;">➕ Agregar otra especie <small style="font-weight:400;">(o Enter en N°)</small></button>
-    <details id="det-met-cond" class="det-discreto simple" open><summary>Método de recolección y conservación de la muestra</summary>
-    <div id="metodo-principal" class="field" style="margin-top:0;"><label>Método de recolección</label>
-      <select id="f-metodo">
-        <option value="">—</option>
-        <option>Búsqueda directa</option><option>Cernido de hojarasca</option><option>Trampa pitfall</option>
-        <option>Trampa de luz</option><option>Red de golpeo (beating)</option><option>Red entomológica</option>
-        <option>Bajo rocas / troncos</option><option>Buceo / snorkel</option><option>Draga</option>
-        <option value="__otro__">Otro (especificar)</option>
-      </select>
-      <input type="text" id="f-metodo-otro" spellcheck="true" list="dl-metodo-otro" placeholder="Especifica el método" style="display:none; margin-top:7px;"><datalist id="dl-metodo-otro"></datalist>
-    </div>
-
-        <div class="field"><label id="label-condicion">Condición / conservación</label>
-      <select id="f-condicion">
-        <option value="">—</option>
-        <option value="seco">Seco</option>
-        <option value="etanol70">Etanol 70%</option>
-        <option value="etanol96">Etanol 96%</option>
-        <option value="etanol_absoluto">Etanol absoluto</option>
-        <option value="formaldehido">Formaldehído</option>
-        <option value="congelado">Congelado</option>
-        <option value="glicerina">Glicerina</option>
-        <option value="vivo">Vivo</option>
-        <option value="otro">Otro</option>
-      </select>
-    </div>
-    <div class="switch-row" id="tejido-switch-row"><div>Submuestra de tejido</div><input type="checkbox" id="f-tejido"></div>
-    </details>
-      <div id="habitat-microhabitat-principal">
-    <div class="field"><label>Microhábitat <button type="button" class="ayuda-q" style="margin-left:6px; vertical-align:middle;" data-ayuda="ayuda-microhabitat" aria-label="Ayuda sobre Microhábitat" aria-expanded="false">?</button></label>
-      <div class="ayuda-txt" id="ayuda-microhabitat">Lugar preciso dentro del hábitat donde vive o se refugia el organismo. Ej: hojarasca, bajo piedras, bajo cortezas, etc.</div>
-      <input type="text" id="f-referencia" spellcheck="true" list="dl-referencia"><datalist id="dl-referencia"></datalist></div>
-    <div class="field"><label>Interacciones <button type="button" class="ayuda-q" style="margin-left:6px; vertical-align:middle;" data-ayuda="ayuda-interacciones" aria-label="Ayuda sobre Interacciones" aria-expanded="false">?</button></label>
-      <div class="ayuda-txt" id="ayuda-interacciones">Ej: Asociaciones con hospederos, interacciones tróficas, etc.</div>
-      <textarea id="f-interacciones" spellcheck="true"></textarea></div>
-    </div>
-    <div id="comp-wrap" style="display:none;">
-      <div class="comp-titulo">🧪 Taxones de la muestra <button type="button" class="ayuda-q" data-ayuda="ayuda-taxones" aria-label="Ayuda sobre los taxones de la muestra" aria-expanded="false">?</button></div>
-      <div class="ayuda-txt" id="ayuda-taxones">Todos comparten el mismo número de campo, punto, fecha y hora. En «Detalle» puedes darle a un taxón otra conservación, otro microhábitat u otro método de recolección; si lo dejas vacío, usa los de la muestra.</div>
-      <div class="comp-resumen" id="comp-resumen"></div>
-      <div id="comp-lista"></div>
-      <button type="button" class="btnfull btn-secondary" id="comp-agregar">➕ Agregar taxón</button>
     </div>
     </div>
 
@@ -4157,7 +4179,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-02 · v2.101";
+var APP_BUILD = "2026-12-02 · v2.102";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -4953,7 +4975,7 @@ function irA(view, opts){
     var dS2 = document.getElementById("det-sesiones");
     if(dS2 && dS2.scrollIntoView) setTimeout(function(){ dS2.scrollIntoView({block:"start"}); }, 30);
   }
-  else if(view==="lista") irBajarFinal(idResaltar); else irSubirInicio();
+  else if(view==="lista" && !(opts && opts.inicio)) irBajarFinal(idResaltar); else irSubirInicio();
   if(!(opts && opts.sinHistorial)) registrarVistaEnHistorial(view);
   actualizarBarraSeleccion();
   actualizarWakeLock();
@@ -7720,19 +7742,15 @@ function aplicarModoCompuesta(){
   document.getElementById("campo-nind").style.display = on ? "none" : "";
   document.getElementById("label-nind").textContent = "N° individuos";
   document.getElementById("label-taxon-libre").textContent = on ? "Nombre de la muestra (opcional, taxón más inclusivo)" : "Taxón / descripción";
-  document.getElementById("f-taxon-libre").placeholder = on ? "Ej.: Isopoda, Coleoptera… (distinto de los taxones de la lista)" : "";
+  document.getElementById("f-taxon-libre").placeholder = on ? "Ej.: Isopoda, Coleoptera… (distinto de los taxones de la lista)" : "Nombre del taxón o descripción";
   var bo = document.getElementById("btn-otra-especie"); if(bo) bo.style.display = on ? "none" : "";
   document.getElementById("label-condicion").textContent = on ? "Conservación de la muestra" : "Condición / conservación";
-  // v2.96: en muestra mixta, Método de recolección y Conservación pasan a un desplegable discreto debajo de Microhábitat e Interacciones
-  var det = document.getElementById("det-met-cond"), hab = document.getElementById("habitat-microhabitat-principal");
-  if(det && hab && hab.parentNode){
-    var modo = on ? "mixta" : "simple";
-    if(det.getAttribute("data-modo") !== modo){
-      det.setAttribute("data-modo", modo);
-      det.classList.toggle("simple", !on);
-      if(on){ hab.parentNode.insertBefore(det, document.getElementById("comp-wrap")); det.open = !!(document.getElementById("f-metodo").value || document.getElementById("f-condicion").value); }
-      else { hab.parentNode.insertBefore(det, hab); det.open = true; }
-    }
+  // v2.101: «Otros datos de la muestra» queda siempre bajo el primer taxón; se abre solo si ya tiene datos
+  var ip = document.getElementById("ident-principal"); if(ip) ip.classList.toggle("simple", !on);
+  var det = document.getElementById("det-met-cond");
+  if(det && !det.open){
+    var conDatos = ["f-referencia","f-interacciones","f-metodo","f-condicion"].some(function(i){ var e = document.getElementById(i); return e && String(e.value||"").trim(); }) || (!on && document.getElementById("f-tejido").checked);
+    if(conDatos) det.open = true;
   }
   if(on) actualizarResumenComp();
 }
@@ -10770,9 +10788,12 @@ function poblarSugerenciasLocalidadEstacion(){
     if(ant) lista.push({texto:ant, anterior:true});
     vals.forEach(function(v){ if(normalizarTextoComparar(v.texto) !== kAnt) lista.push({texto:v.texto, anterior:false}); });
     if(lista.length) hayChips = true;
-    document.getElementById(c.chips).innerHTML = lista.slice(0, 6).map(function(v){
+    var contC = document.getElementById(c.chips), abiertoC = contC.classList.contains("abierto");
+    var visibles = abiertoC ? lista.slice(0, 12) : lista.slice(0, 2);
+    contC.innerHTML = visibles.map(function(v){
       return '<button type="button" class="chip-sug'+(normalizarTextoComparar(v.texto)===actual ? " on" : "")+'" data-input="'+c.input+'" data-val="'+escapeHtml(v.texto)+'"'+(v.anterior ? ' title="Registro anterior"' : '')+'>'+(v.anterior ? '↺ ' : '')+escapeHtml(v.texto)+'</button>';
     }).join("");
+    if(lista.length > 2) contC.insertAdjacentHTML("beforeend", '<button type="button" class="chip-mas" data-mas="1">'+(abiertoC ? 'Menos' : 'Más')+'</button>');
   });
   var hint = document.getElementById("ayuda-chips-loc"); if(hint) hint.style.display = hayChips ? "" : "none";
 }
@@ -10811,6 +10832,8 @@ CAMPOS_LOC_EST.forEach(function(c){
   function cancelar(){ clearTimeout(timer); timer = null; }
   cont.addEventListener("click", function(e){
     if(largo){ largo = false; return; }
+    var mas = e.target.closest ? e.target.closest(".chip-mas") : null;
+    if(mas){ cont.classList.toggle("abierto"); poblarSugerenciasLocalidadEstacion(); return; }
     var b = e.target.closest ? e.target.closest(".chip-sug") : null; if(!b) return;
     el.value = b.dataset.val;
     refrescar();
@@ -13118,7 +13141,7 @@ function init(){
   iniciarHistorialApp();
   var nFechas = registrosConFechaDesfasada().length;
   if(nFechas) setTimeout(function(){ toast("⚠️ "+nFechas+" registro(s) con fecha posiblemente desfasada. Revísalos en la pestaña Exportar", 6500); }, 900);
-  irA(vistasRestaurables.indexOf(ultimaVista)>=0 ? ultimaVista : "lista", {sinHistorial:true});
+  irA(vistasRestaurables.indexOf(ultimaVista)>=0 ? ultimaVista : "lista", {sinHistorial:true, inicio:true});
   sincronizarVistaHistorial();
 }
 
