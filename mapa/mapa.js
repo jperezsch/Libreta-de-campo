@@ -1033,6 +1033,7 @@ function iniciarGrabacion() {
   var n = 1; LC.state.recorridos.forEach(function (x) { var mismo = ses ? x.sesionId === ses.id : (!x.sesionId && x.viajeId === vj.id); if (mismo && (x.n || 0) >= n) n = x.n + 1; });
   var rc = { id: "rc_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sesionId: ses ? ses.id : null, viajeId: ses ? undefined : vj.id, n: n, nombre: "Recorrido " + n, inicioTs: Date.now(), finTs: null, enCurso: true, interrumpido: false, distanciaM: 0, puntos: [] };
   LC.state.recorridos.push(rc); grab.rc = rc; grab.sucio = true; guardarGrab(true);
+  bloqueoPref(false);   /* v2.103: una grabación nueva parte sin bloqueo pendiente */
   grab.ultimoFixTs = Date.now(); grab.rearmados = 0; grab.salidas = 0; grab.cortarSig = false; grab.ocultoTs = null;
   armarWatchGrab();
   grab.timer = setInterval(vigilarGrab, 3000);
@@ -1047,7 +1048,7 @@ function detenerGrabacion(sinPreguntar) {
   if (!sinPreguntar && !confirm("¿Detener y guardar el " + rc.nombre.toLowerCase() + "? (" + textoRecorrido(rc) + ")")) return;
   if (grab.watch != null) { try { navigator.geolocation.clearWatch(grab.watch); } catch (e) {} }
   clearInterval(grab.timer);
-  grab.watch = null; grab.timer = null; grab.rc = null; soltarPantalla(); videoDespierto(false);
+  grab.watch = null; grab.timer = null; grab.rc = null; soltarPantalla(); videoDespierto(false); bloqueoPref(false);
   rc.enCurso = false; rc.finTs = Date.now();
   if ((rc.puntos || []).length < 2) {
     LC.state.recorridos = LC.state.recorridos.filter(function (x) { return x.id !== rc.id; });
@@ -1115,10 +1116,13 @@ function actualizarBloqueo() {
   det.textContent = (sinSenal ? "⚠️ Sin señal GPS" + (edad != null ? " hace " + edad + " s" : "") : "Último punto hace " + edad + " s" + (grab.ultimaAcc != null ? " · ±" + grab.ultimaAcc + " m" : "")) + " · " + (rc.puntos || []).length + " puntos" + (grab.salidas ? " · " + grab.salidas + " salida(s)" : "");
   det.className = sinSenal ? "mala" : "";
 }
+/* v2.103: «quiero la pantalla bloqueada» se recuerda mientras dure la grabación: si sales a otra app y vuelves, reaparece sola */
+function bloqueoPref(v) { try { if (v) localStorage.setItem("libretacampo_bloqueo_pref", "1"); else localStorage.removeItem("libretacampo_bloqueo_pref"); } catch (e) {} }
+function bloqueoPrefActiva() { try { return localStorage.getItem("libretacampo_bloqueo_pref") === "1"; } catch (e) { return false; } }
 function bloquear() {
   if (!grab.rc || grab.bloq) return;
   var o = construirBloqueo();
-  grab.bloq = true; window.__lcBloqueo = true;
+  grab.bloq = true; window.__lcBloqueo = true; bloqueoPref(true);
   o.classList.add("on"); bloqueoMensaje("");
   try { history.pushState(history.state || { lc: true }, ""); } catch (e) {}
   pantallaCompleta(true); pedirPantalla();
@@ -1126,7 +1130,7 @@ function bloquear() {
 }
 function desbloquear() {
   if (!grab.bloq) return;
-  grab.bloq = false; window.__lcBloqueo = false;
+  grab.bloq = false; window.__lcBloqueo = false; bloqueoPref(false);   /* solo el desbloqueo consciente (mantener presionado) quita la preferencia */
   clearInterval(grab.bqTimer); grab.bqTimer = null;
   var o = $("mp-bq"); if (o) o.classList.remove("on");
   pantallaCompleta(false);
@@ -1146,6 +1150,8 @@ document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "hidden") { grab.ocultoTs = Date.now(); guardarGrab(true); return; }
   /* v2.52: al volver se pide de nuevo el GPS y la pantalla encendida; si hubo un tramo sin registro, se marca como corte */
   armarWatchGrab(); pedirPantalla();
+  if (!grab.bloq && bloqueoPrefActiva()) bloquear();   /* v2.103: volviste a la app con el bloqueo pedido: se vuelve a la pantalla de bloqueo */
+  else if (grab.bloq) { var ob = $("mp-bq"); if (ob) ob.classList.add("on"); actualizarBloqueo(); }
   var fuera = grab.ocultoTs ? Date.now() - grab.ocultoTs : 0; grab.ocultoTs = null;
   if (fuera > 10000) {
     var rc = grab.rc; if (!rc.huecos) rc.huecos = [];
