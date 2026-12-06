@@ -1040,7 +1040,7 @@ function iniciarGrabacion() {
   if (gps.watch == null) gpsEncender();
   pedirPantalla();
   chipGrab(); refrescarRecorridos(true);
-  LC.toast(pantallaPref() ? "Grabando recorrido. La pantalla se mantendrá encendida para no perder la señal del GPS." : "Grabando recorrido. Si la pantalla se apaga el GPS deja de registrar: usa «Bloqueo» o «Pantalla encendida».", 6000);
+  LC.toast(pantallaPref() ? "Grabando recorrido. La pantalla se mantendrá encendida para no perder la señal del GPS. No la apagues con el botón de encendido: usa «Bloqueo»." : "Grabando recorrido. Si la pantalla se apaga el GPS deja de registrar: usa «Bloqueo» o «Pantalla encendida».", 7000);
 }
 function detenerGrabacion(sinPreguntar) {
   var rc = grab.rc; if (!rc) return;
@@ -1081,7 +1081,7 @@ function construirBloqueo() {
     '<button type="button" id="mp-bq-btn" aria-label="Mantén presionado para desbloquear">' +
       '<svg viewBox="0 0 100 100" width="132" height="132" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#333" stroke-width="6"/><circle id="mp-bq-anillo" cx="50" cy="50" r="45" fill="none" stroke="#6fbf73" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7" transform="rotate(-90 50 50)"/></svg>' +
       '<span id="mp-bq-ic">🔒</span></button>' +
-    '<div id="mp-bq-ayuda">Mantén presionado el círculo 3 segundos para desbloquear</div>';
+    '<div id="mp-bq-ayuda">Mantén presionado el círculo 3 segundos para desbloquear<br>La grabación sigue activa. No apagues la pantalla con el botón de encendido.</div>';
   document.body.appendChild(o);
   var btn = $("mp-bq-btn"), anillo = $("mp-bq-anillo"), t0 = 0, raf = 0, id = null;
   function pintar(f) { anillo.setAttribute("stroke-dashoffset", String(282.7 * (1 - f))); }
