@@ -5,7 +5,7 @@
 // (la descarga sigue en segundo plano y deja la caché al día para la próxima vez). Sin copia guardada se espera a la red.
 // Mapa opcional: los paquetes .pmtiles y las descargas con cache "no-store" (catálogo, mapas) NO pasan por aquí.
 // Las cachés se comparten entre todas las apps del dominio, por eso solo se borran las propias (prefijo "libreta-campo-").
-var CACHE_NAME = "libreta-campo-v71";
+var CACHE_NAME = "libreta-campo-v73";
 var ESPERA_RED_MS = 3000;
 var ARCHIVOS = [
   "./",

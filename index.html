@@ -954,6 +954,20 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 .bit-panel .bit-chips{margin:8px 0 6px;} .bit-panel .bit-indice{margin:4px 0 0;}
 .btn-carp-destacado{display:block; width:100%; box-sizing:border-box; text-align:left; border:0; border-radius:12px; padding:12px 14px; margin:0 0 10px; background:#1f5f46; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25);}
 .btn-carp-destacado small{display:block; font-weight:400; font-size:.74rem; opacity:.85; margin-top:2px;}
+/* v2.109: temas de carpetas */
+.carp-tema{font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--texto-sec); margin:14px 2px 0;}
+.carp-org-btn{background:none; border:1px solid var(--borde); color:var(--texto-sec); border-radius:8px; padding:4px 9px; font-size:1rem; cursor:pointer; opacity:.8;}
+.oc-fila{display:flex; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid var(--borde);}
+.oc-fila .oc-nom{flex:1; min-width:0; font-size:.9rem; overflow:hidden; text-overflow:ellipsis;}
+.oc-fila select{max-width:46%; font-size:.8rem;}
+.oc-fila button{border:1px solid var(--borde); background:var(--card); color:inherit; border-radius:7px; min-width:32px; height:32px; font-size:.85rem; cursor:pointer; padding:0 6px;}
+.oc-fila button:disabled{opacity:.3; cursor:default;}
+.oc-grupo{font-size:.74rem; font-weight:800; color:var(--texto-sec); margin:10px 0 2px;}
+/* v2.108: consulta de nota */
+.nc-estado{font-size:.76rem; font-weight:700; letter-spacing:.02em; color:var(--cons-sesion); margin:0 0 2px;}
+.nc-texto{font-size:.95rem; line-height:1.45; margin:10px 0;}
+.nc-texto p{margin:0 0 8px;}
+.nc-texto .vacio{padding:6px 0;}
 /* v2.107: Bitácora en dos bloques (botones a la izquierda, Carpetas de viaje a la derecha) y botón de Registros algo más destacado */
 .bit-barra{display:flex; gap:8px; align-items:stretch; margin:0 0 10px;}
 .bit-barra-izq{display:flex; flex-direction:column; gap:6px; flex:0 0 auto;}
@@ -1493,12 +1507,25 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
       <button type="button" class="mini-btn" id="btn-carp-volver">← Volver</button>
     </div>
     <input type="search" id="carp-buscar" class="bit-buscar" placeholder="🔍 Buscar en las carpetas…" spellcheck="false" autocomplete="off">
-    <div style="display:flex; gap:6px; align-items:center; margin:8px 0;">
-      <button type="button" class="chip-bit on" id="carp-g-carpeta">Por carpeta</button>
-      <button type="button" class="chip-bit" id="carp-g-zona">Por zona</button>
+    <div style="display:flex; gap:6px; align-items:center; margin:8px 0;"><label for="carp-zona" class="campo-ayuda" style="margin:0; white-space:nowrap;">Filtrar</label>
       <select id="carp-zona" style="flex:1; min-width:0;"></select>
     </div>
-    <div class="campo-ayuda" style="margin-bottom:8px;">Aquí se reúnen las notas operativas de proyectos, sesiones y las sueltas. Tocar una nota la abre para editarla; con las casillas puedes mover varias a una carpeta.</div>
+    <div style="display:flex; gap:6px; align-items:center; margin:0 0 8px;"><label for="carp-modo" class="campo-ayuda" style="margin:0; white-space:nowrap;">Ordenar carpetas</label>
+      <select id="carp-modo" style="flex:1; min-width:0;">
+        <option value="alfa">🔤 Alfabético</option>
+        <option value="uso">📊 Más usadas primero</option>
+        <option value="temas">🧩 Por temas</option>
+      </select>
+      <button type="button" class="carp-org-btn" id="carp-organizar" title="Organizar temas y carpetas" aria-label="Organizar temas y carpetas" style="display:none;">⚙</button>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center; margin:0 0 8px;"><label for="carp-orden" class="campo-ayuda" style="margin:0; white-space:nowrap;">Ordenar notas</label>
+      <select id="carp-orden" style="flex:1; min-width:0;">
+        <option value="recientes">📅 Recientes primero</option>
+        <option value="antiguas">📅 Antiguas primero</option>
+        <option value="az">🔤 Título A → Z</option>
+        <option value="za">🔤 Título Z → A</option>
+      </select></div>
+    <div class="campo-ayuda" style="margin-bottom:8px;">Aquí se reúnen las notas operativas de proyectos, sesiones y las sueltas. Tocar una nota la abre para consultarla (desde ahí se edita); con las casillas puedes mover varias a una carpeta. Las carpetas siguen el orden que elijas en «Ordenar carpetas»; en «Por temas» el botón ⚙ permite cambiar los temas y el orden.</div>
     <div class="carp-mover" id="carp-mover" style="display:none;"><span id="carp-mover-n">0</span><select id="carp-mover-sel"></select><button type="button" class="mini-btn" id="carp-mover-ok">Mover</button><button type="button" class="mini-btn" id="carp-mover-cancel">✕</button></div>
     <div id="carp-lista"></div>
     <div style="height:90px;"></div>
@@ -1634,6 +1661,35 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
   </div>
 </div>
 
+<!-- Modal v2.109: organizar temas y carpetas -->
+<div class="modal-bg" id="modal-org-carp">
+  <div class="modal">
+    <button type="button" class="modal-x" id="oc-x" aria-label="Cerrar">✕</button>
+    <h3>⚙ Organizar carpetas</h3>
+    <div class="campo-ayuda" style="margin-top:0;">Los temas agrupan las carpetas en «Por temas» y en los desplegables. Con las flechas subes o bajas los temas y las carpetas dentro de su tema.</div>
+    <div class="bloque-subtitulo">Temas</div>
+    <div id="oc-temas"></div>
+    <button type="button" class="btnfull btn-secondary" id="oc-tema-nuevo">➕ Nuevo tema</button>
+    <div class="bloque-subtitulo">Carpetas</div>
+    <div id="oc-carpetas"></div>
+    <button type="button" class="btnfull btn-primary" id="oc-listo" style="margin-bottom:0;">Listo</button>
+  </div>
+</div>
+
+<!-- Modal v2.108: consulta de una nota libre (solo lectura; desde aquí se pasa a editar) -->
+<div class="modal-bg" id="modal-nota-consulta">
+  <div class="modal">
+    <button type="button" class="modal-x" id="nc-x" aria-label="Cerrar">✕</button>
+    <div class="nc-estado">👁 Consultando nota</div>
+    <h3 id="nc-titulo">📝 Nota</h3>
+    <div class="fc-chips" id="nc-chips"></div>
+    <div class="nc-texto" id="nc-texto"></div>
+    <div class="nv-fotos" id="nc-fotos"></div>
+    <button type="button" class="btnfull btn-primary" id="nc-editar">✏️ Editar nota</button>
+    <button type="button" class="btnfull btn-secondary" id="nc-cerrar" style="margin-bottom:0;">Cerrar</button>
+  </div>
+</div>
+
 <!-- Modal v2.67: nota de proyecto (bitácora) -->
 <div class="modal-bg" id="modal-nota-viaje">
   <div class="modal">
@@ -1746,7 +1802,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <button type="button" class="modal-x" id="carp-x" aria-label="Cerrar">✕</button>
     <h3>📂 Carpeta de respaldos</h3>
     <div class="campo-ayuda" id="carp-ruta" style="margin:0 0 8px; font-style:normal;"></div>
-    <div id="carp-lista"></div>
+    <div id="explor-lista"></div>
   </div>
 </div>
 
@@ -4303,7 +4359,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-06 · v2.107";
+var APP_BUILD = "2026-12-06 · v2.109";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -7290,7 +7346,20 @@ var CARPETAS_BASE = [
   {id:"c_permisos", nombre:"Permisos y autoridades", ic:"📄"}, {id:"c_acceso", nombre:"Accesos, rutas y estado del camino", ic:"🛣"},
   {id:"c_otros", nombre:"Otros", ic:"📌"}
 ];
-state.carpetasViaje = []; state.carpGrupo = "carpeta"; state.carpBuscar = ""; state.carpZona = ""; state.carpetasVolverA = "lista"; state.carpSel = {};
+state.carpetasViaje = []; state.carpBuscar = ""; state.carpZona = ""; state.carpetasVolverA = "lista"; state.carpSel = {};
+state.carpOrden = "recientes";   // v2.108: orden de las notas dentro de cada carpeta
+state.carpModo = "alfa";        // v2.109: orden de las carpetas: alfa | uso | temas
+var KEY_CARP_MODO = "libretacampo_carpmodo_v1", KEY_TEMAS_CARP = "libretacampo_temascarp_v1";
+var TEMAS_BASE = [{id:"t_logistica", nombre:"Logística", ic:"🧳"}, {id:"t_tramites", nombre:"Trámites y contactos", ic:"📇"}, {id:"t_seguridad", nombre:"Seguridad", ic:"🏥"}, {id:"t_territorio", nombre:"Territorio", ic:"🗺"}];
+var TEMA_DE_BASE = {c_alojamiento:"t_logistica", c_comer:"t_logistica", c_abastecimiento:"t_logistica", c_contactos:"t_tramites", c_permisos:"t_tramites", c_salud:"t_seguridad", c_direcciones:"t_territorio", c_acceso:"t_territorio"};
+state.temasCarp = TEMAS_BASE.map(function(t){ return {id:t.id, nombre:t.nombre, ic:t.ic}; });
+try{
+  var cmGuardado = localStorage.getItem(KEY_CARP_MODO); if(cmGuardado && /^(alfa|uso|temas)$/.test(cmGuardado)) state.carpModo = cmGuardado;
+  var tcGuardado = JSON.parse(localStorage.getItem(KEY_TEMAS_CARP) || "null"); if(tcGuardado && tcGuardado.length) state.temasCarp = tcGuardado;
+}catch(e){}
+function guardarTemasCarp(){ return setLS(KEY_TEMAS_CARP, JSON.stringify(state.temasCarp)); }
+var KEY_CARP_ORDEN = "libretacampo_carporden_v1";
+try{ var coGuardado = localStorage.getItem(KEY_CARP_ORDEN); if(coGuardado && /^(recientes|antiguas|az|za)$/.test(coGuardado)) state.carpOrden = coGuardado; }catch(e){}
 (function(){
   try{ var c = JSON.parse(localStorage.getItem(KEY_CARPETAS) || "null"); state.carpetasViaje = (c && c.length) ? c : CARPETAS_BASE.map(function(x){ return {id:x.id, nombre:x.nombre, ic:x.ic}; }); }
   catch(e){ state.carpetasViaje = CARPETAS_BASE.map(function(x){ return {id:x.id, nombre:x.nombre, ic:x.ic}; }); }
@@ -7324,9 +7393,69 @@ function fusionarCarpetas(importadas, locales, notasNuevas, registrosNuevos){
 }
 function textoLimpioNota(t){ return String(t||"").replace(/\[📷\d+\]/g, "").replace(/[ \t]+\n/g, "\n").trim(); }
 function resumenTituloNota(txt){ var t = textoLimpioNota(txt).replace(/\s+/g, " "); return t.length>48 ? t.slice(0,48)+"…" : t; }
+/* Orden de las carpetas (v2.108 alfabético; v2.109: «Otros» siempre al final, «Más usadas primero» y «Por temas»).
+   El alfabético no distingue mayúsculas ni tildes y ordena los números como números. El orden guardado de state.carpetasViaje no cambia. */
+function cmpNombreCarp(a,b){ return String(a.nombre||"").localeCompare(String(b.nombre||""), "es", {sensitivity:"base", numeric:true}); }
+function esCarpetaOtros(c){ return normalizarTextoComparar(c.nombre||"") === "otros"; }
+function alfaOtrosAlFinal(a,b){ var oa = esCarpetaOtros(a), ob = esCarpetaOtros(b); return oa===ob ? cmpNombreCarp(a,b) : (oa ? 1 : -1); }
+function temaPorId(id){ return id ? (state.temasCarp.filter(function(t){ return t.id===id; })[0] || null) : null; }
+function temaDeCarpeta(c){ var t = (c.tema !== undefined) ? c.tema : (TEMA_DE_BASE[c.id] || ""); return temaPorId(t) ? t : ""; }
+function usoCarpetas(){
+  var m = {}; notasOperativasTodas().forEach(function(x){ var k = carpetaEfectiva(x); if(k) m[k] = (m[k]||0) + 1; });
+  return m;
+}
+/* dentro de un tema: primero las que tienen orden manual, luego el resto alfabéticamente («Otros» al final) */
+function cmpDentroDeTema(a,b){
+  var oa = (typeof a.ord === "number"), ob = (typeof b.ord === "number");
+  if(oa && ob && a.ord !== b.ord) return a.ord - b.ord;
+  if(oa !== ob) return oa ? -1 : 1;
+  return alfaOtrosAlFinal(a,b);
+}
+/* [{tema:{id,nombre,ic} | null (sin tema), carpetas:[...]}] en el orden de los temas; el bloque sin tema va al final */
+function gruposTemas(conVacios){
+  var out = state.temasCarp.map(function(t){
+    return {tema:t, carpetas:state.carpetasViaje.filter(function(c){ return temaDeCarpeta(c)===t.id; }).sort(cmpDentroDeTema)};
+  });
+  out.push({tema:null, carpetas:state.carpetasViaje.filter(function(c){ return !temaDeCarpeta(c); }).sort(cmpDentroDeTema)});
+  return conVacios ? out : out.filter(function(g){ return g.carpetas.length; });
+}
+function carpetasOrdenadas(){
+  if(state.carpModo === "uso"){
+    var u = usoCarpetas();
+    return state.carpetasViaje.slice().sort(function(a,b){
+      var d = (u[b.id]||0) - (u[a.id]||0); return d || alfaOtrosAlFinal(a,b);
+    });
+  }
+  if(state.carpModo === "temas"){
+    var plano = []; gruposTemas().forEach(function(g){ plano = plano.concat(g.carpetas); }); return plano;
+  }
+  return state.carpetasViaje.slice().sort(alfaOtrosAlFinal);
+}
+function ordenarNotasCarp(l){
+  var o = state.carpOrden, tit = function(x){ return String(x.titulo||""); };
+  var porTitulo = function(a,b){ return tit(a).localeCompare(tit(b), "es", {sensitivity:"base", numeric:true}); };
+  var porFecha = function(a,b){ return (a.fecha+" "+a.hora).localeCompare(b.fecha+" "+b.hora); };
+  return l.slice().sort(function(a,b){
+    if(o==="az") return porTitulo(a,b) || porFecha(b,a);
+    if(o==="za") return porTitulo(b,a) || porFecha(b,a);
+    if(o==="antiguas") return porFecha(a,b) || porTitulo(a,b);
+    return porFecha(b,a) || porTitulo(a,b);   // recientes
+  });
+}
+function cuerpoOpcionesCarpetas(valor){
+  var op = function(c){ return '<option value="'+c.id+'"'+(c.id===valor?' selected':'')+'>'+c.ic+' '+escapeHtml(c.nombre)+'</option>'; };
+  if(state.carpModo === "temas"){
+    var gs = gruposTemas(), conTema = gs.some(function(g){ return g.tema; });
+    return gs.map(function(g){
+      var o = g.carpetas.map(op).join("");
+      return conTema ? '<optgroup label="'+escapeHtml(g.tema ? g.tema.ic+' '+g.tema.nombre : '📌 Otras carpetas')+'">'+o+'</optgroup>' : o;
+    }).join("");
+  }
+  return carpetasOrdenadas().map(op).join("");
+}
 function llenarSelectCarpetas(sel, valor, conSin){
   sel.innerHTML = (conSin ? '<option value="">Sin clasificar</option>' : '<option value="">(sin carpeta todavía)</option>')+
-    state.carpetasViaje.map(function(c){ return '<option value="'+c.id+'"'+(c.id===valor?' selected':'')+'>'+c.ic+' '+escapeHtml(c.nombre)+'</option>'; }).join("")+'<option value="__nueva__">➕ Nueva carpeta…</option>';
+    cuerpoOpcionesCarpetas(valor)+'<option value="__nueva__">➕ Nueva carpeta…</option>';
   if(!valor) sel.value = "";
 }
 function crearCarpetaPreguntando(){
@@ -7404,33 +7533,35 @@ function htmlItemCarp(x, mostrarCarpeta){
     '<div class="fc-meta">'+escapeHtml(x.fecha ? fechaCortaDMA(x.fecha) : "")+'</div></div>';
 }
 function renderCarpetas(){
-  var todas = notasOperativasTodas(), lista = filtrarNotasCarp(todas), busca = !!(state.carpBuscar||"").trim() || !!state.carpZona;
+  var todas = notasOperativasTodas(), lista = ordenarNotasCarp(filtrarNotasCarp(todas)), busca = !!(state.carpBuscar||"").trim() || !!state.carpZona;
   var cont = document.getElementById("carp-lista");
-  document.getElementById("carp-g-carpeta").classList.toggle("on", state.carpGrupo==="carpeta");
-  document.getElementById("carp-g-zona").classList.toggle("on", state.carpGrupo==="zona");
+  document.getElementById("carp-modo").value = state.carpModo;
+  document.getElementById("carp-organizar").style.display = state.carpModo==="temas" ? "" : "none";
   var zs = {}; todas.forEach(function(x){ if(x.zona) zs[x.zona] = true; });
   var sz = document.getElementById("carp-zona");
   sz.innerHTML = '<option value="">Todas las zonas</option>'+Object.keys(zs).sort(function(a,b){ return a.localeCompare(b,"es"); }).map(function(z){ return '<option value="'+escapeHtml(z)+'"'+(z===state.carpZona?' selected':'')+'>'+escapeHtml(z)+'</option>'; }).join("");
   var sinCl = todas.filter(function(x){ return !carpetaEfectiva(x); }).length;
   document.getElementById("carp-sub").textContent = todas.length+(todas.length===1?" nota operativa":" notas operativas")+(sinCl ? " · "+sinCl+" sin clasificar" : "")+(busca ? " · "+lista.length+" coinciden" : "");
   var html = "";
-  if(state.carpGrupo==="carpeta"){
-    var grupos = [{id:"", nombre:"Sin clasificar", ic:"📥", virtual:true}].concat(state.carpetasViaje);
-    grupos.forEach(function(c){
+  {
+    var bloques = [{tema:undefined, carpetas:[{id:"", nombre:"Sin clasificar", ic:"📥", virtual:true}]}];
+    if(state.carpModo === "temas") bloques = bloques.concat(gruposTemas());
+    else bloques.push({tema:undefined, carpetas:carpetasOrdenadas()});
+    bloques.forEach(function(b){
+     var htmlB = "";
+     b.carpetas.forEach(function(c){
       var fs = lista.filter(function(x){ return carpetaEfectiva(x)===c.id; });
       if(c.virtual && !fs.length) return;
       if(busca && !fs.length) return;
-      html += '<details class="carp-det" data-cid="'+c.id+'"'+((busca && fs.length) ? ' open' : '')+'><summary><span>'+c.ic+' '+escapeHtml(c.nombre)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
+      htmlB += '<details class="carp-det" data-cid="'+c.id+'"'+((busca && fs.length) ? ' open' : '')+'><summary><span>'+c.ic+' '+escapeHtml(c.nombre)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
         (fs.length ? fs.map(function(x){ return htmlItemCarp(x, false); }).join("") : '<div class="vacio" style="padding:8px 4px;">Sin notas todavía.</div>')+
         '<div class="carp-acc carp-agregar"><button type="button" class="mini-btn carp-add-nota" data-cid="'+c.id+'">＋ Nota en esta carpeta</button></div>'+
         (c.virtual ? '' : '<div class="carp-acc"><button type="button" class="mini-btn carp-ren" data-cid="'+c.id+'">✎ Renombrar carpeta</button><button type="button" class="mini-btn carp-del" data-cid="'+c.id+'">🗑 Quitar carpeta</button></div>')+'</div></details>';
+     });
+     if(htmlB && b.tema !== undefined) html += '<div class="carp-tema">'+(b.tema ? b.tema.ic+' '+escapeHtml(b.tema.nombre) : '📌 Otras carpetas')+'</div>';
+     html += htmlB;
     });
     html += '<div class="carp-acc" style="margin-top:10px;"><button type="button" class="mini-btn" id="btn-carp-nueva">📁 Nueva carpeta</button></div>';
-  } else {
-    var zonas = {}; lista.forEach(function(x){ var z = x.zona || "Sin zona"; (zonas[z] = zonas[z] || []).push(x); });
-    Object.keys(zonas).sort(function(a,b){ return a==="Sin zona" ? 1 : (b==="Sin zona" ? -1 : a.localeCompare(b,"es")); }).forEach(function(z){
-      html += '<details class="carp-det" open><summary><span>📍 '+escapeHtml(z)+'</span><span class="bit-dia-n">'+zonas[z].length+'</span></summary><div class="carp-det-cuerpo">'+zonas[z].map(function(x){ return htmlItemCarp(x, true); }).join("")+'</div></details>';
-    });
   }
   if(!todas.length) html = '<div class="vacio">Aún no hay notas operativas.<br>Crea una con «＋ Nota en esta carpeta», o marca «📌 Operativa» en cualquier nota de proyecto o de sesión.</div>' + html;
   else if(!lista.length) html = '<div class="vacio">Ninguna nota coincide con la búsqueda.</div>';
@@ -7444,17 +7575,110 @@ function actualizarBarraMover(){
   document.getElementById("carp-mover-n").textContent = n+(n===1?" seleccionada":" seleccionadas");
 }
 document.getElementById("carp-buscar").addEventListener("input", function(){ state.carpBuscar = this.value; renderCarpetas(); });
+document.getElementById("carp-orden").value = state.carpOrden;
+document.getElementById("carp-orden").addEventListener("change", function(){ state.carpOrden = this.value; setLS(KEY_CARP_ORDEN, this.value); renderCarpetas(); });
 document.getElementById("carp-zona").addEventListener("change", function(){ state.carpZona = this.value; renderCarpetas(); });
-document.getElementById("carp-g-carpeta").addEventListener("click", function(){ state.carpGrupo = "carpeta"; renderCarpetas(); });
-document.getElementById("carp-g-zona").addEventListener("click", function(){ state.carpGrupo = "zona"; renderCarpetas(); });
+document.getElementById("carp-modo").addEventListener("change", function(){ state.carpModo = this.value; setLS(KEY_CARP_MODO, this.value); renderCarpetas(); });
+document.getElementById("carp-organizar").addEventListener("click", function(){ if(bloqueadoPorVisor()) return; renderOrganizarCarp(); document.getElementById("modal-org-carp").classList.add("on"); });
+/* v2.109: organizar temas y carpetas (crear, renombrar, quitar y subir o bajar temas; asignar carpetas a un tema y subirlas o bajarlas dentro de él) */
+function renderOrganizarCarp(){
+  var nt = state.temasCarp.length;
+  document.getElementById("oc-temas").innerHTML = nt ? state.temasCarp.map(function(t, i){
+    return '<div class="oc-fila"><span class="oc-nom">'+t.ic+' '+escapeHtml(t.nombre)+'</span>'+
+      '<button type="button" data-a="tup" data-i="'+i+'"'+(i===0?' disabled':'')+' aria-label="Subir tema">↑</button>'+
+      '<button type="button" data-a="tdn" data-i="'+i+'"'+(i===nt-1?' disabled':'')+' aria-label="Bajar tema">↓</button>'+
+      '<button type="button" data-a="tren" data-i="'+i+'" aria-label="Renombrar tema">✎</button>'+
+      '<button type="button" data-a="tdel" data-i="'+i+'" aria-label="Quitar tema">🗑</button></div>';
+  }).join("") : '<div class="campo-ayuda">Aún no hay temas.</div>';
+  var h = "";
+  gruposTemas(true).forEach(function(g){
+    if(!g.carpetas.length) return;
+    h += '<div class="oc-grupo">'+(g.tema ? g.tema.ic+' '+escapeHtml(g.tema.nombre) : '📌 Otras carpetas')+'</div>';
+    g.carpetas.forEach(function(c, i){
+      var opts = '<option value="">Sin tema</option>'+state.temasCarp.map(function(t){ return '<option value="'+t.id+'"'+(g.tema && g.tema.id===t.id?' selected':'')+'>'+t.ic+' '+escapeHtml(t.nombre)+'</option>'; }).join("");
+      h += '<div class="oc-fila"><span class="oc-nom">'+c.ic+' '+escapeHtml(c.nombre)+'</span><select data-a="ctema" data-cid="'+c.id+'" aria-label="Tema de la carpeta">'+opts+'</select>'+
+        '<button type="button" data-a="cup" data-cid="'+c.id+'"'+(i===0?' disabled':'')+' aria-label="Subir carpeta">↑</button>'+
+        '<button type="button" data-a="cdn" data-cid="'+c.id+'"'+(i===g.carpetas.length-1?' disabled':'')+' aria-label="Bajar carpeta">↓</button></div>';
+    });
+  });
+  document.getElementById("oc-carpetas").innerHTML = h;
+}
+function moverCarpetaEnTema(cid, d){
+  var c = carpetaPorId(cid); if(!c) return;
+  var g = gruposTemas(true).filter(function(x){ return x.carpetas.indexOf(c) >= 0; })[0]; if(!g) return;
+  var i = g.carpetas.indexOf(c), j = i + d; if(j < 0 || j >= g.carpetas.length) return;
+  g.carpetas.forEach(function(x, k){ x.ord = k; });
+  var otra = g.carpetas[j]; var t = c.ord; c.ord = otra.ord; otra.ord = t;
+  guardarCarpetas();
+}
+function cambiosOrganizarCarp(){ renderOrganizarCarp(); renderCarpetas(); }
+document.getElementById("oc-carpetas").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-a]") : null; if(!b || b.disabled) return;
+  moverCarpetaEnTema(b.dataset.cid, b.dataset.a==="cup" ? -1 : 1); cambiosOrganizarCarp();
+});
+document.getElementById("oc-carpetas").addEventListener("change", function(e){
+  var sel = e.target; if(!sel.dataset || sel.dataset.a!=="ctema") return;
+  var c = carpetaPorId(sel.dataset.cid); if(!c) return;
+  c.tema = sel.value; delete c.ord; guardarCarpetas(); cambiosOrganizarCarp();
+});
+document.getElementById("oc-temas").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-a]") : null; if(!b || b.disabled) return;
+  var i = parseInt(b.dataset.i, 10), a = b.dataset.a, ts = state.temasCarp, t = ts[i]; if(!t) return;
+  if(a==="tup" || a==="tdn"){ var j = a==="tup" ? i-1 : i+1; if(j<0 || j>=ts.length) return; ts[i] = ts[j]; ts[j] = t; }
+  else if(a==="tren"){ var nn = prompt("Nuevo nombre del tema:", t.nombre); if(!nn || !nn.trim()) return; t.nombre = nn.trim(); }
+  else if(a==="tdel"){
+    var usan = state.carpetasViaje.filter(function(c){ return temaDeCarpeta(c)===t.id; });
+    if(!confirm("¿Quitar el tema «"+t.nombre+"»?"+(usan.length ? "\n\nSus "+usan.length+(usan.length===1?" carpeta no se borra: pasa":" carpetas no se borran: pasan")+" a «Otras carpetas»." : ""))) return;
+    usan.forEach(function(c){ c.tema = ""; delete c.ord; });
+    state.temasCarp = ts.filter(function(x){ return x.id!==t.id; }); guardarCarpetas();
+  }
+  guardarTemasCarp(); cambiosOrganizarCarp();
+});
+document.getElementById("oc-tema-nuevo").addEventListener("click", function(){
+  var nn = prompt("Nombre del tema nuevo:", ""); if(!nn || !nn.trim()) return;
+  state.temasCarp.push({id:"t"+uid(), nombre:nn.trim(), ic:"🗂"}); guardarTemasCarp(); cambiosOrganizarCarp();
+});
+function cerrarOrganizarCarp(){ document.getElementById("modal-org-carp").classList.remove("on"); }
+document.getElementById("oc-x").addEventListener("click", cerrarOrganizarCarp);
+document.getElementById("oc-listo").addEventListener("click", cerrarOrganizarCarp);
 document.getElementById("btn-carp-volver").addEventListener("click", function(){ irA(state.carpetasVolverA || "lista"); });
 function abrirCarpetas(){ state.carpetasVolverA = (state.currentView==="carpetas") ? (state.carpetasVolverA||"lista") : state.currentView; state.carpSel = {}; irA("carpetas"); }
 document.getElementById("btn-bit-carpetas").addEventListener("click", abrirCarpetas);
 document.getElementById("btn-ir-carpetas").addEventListener("click", abrirCarpetas);
 document.getElementById("btn-nota-suelta").addEventListener("click", function(){ abrirNotaViaje(null, null, {operativa:true}); });
 manejarSelectCarpeta(document.getElementById("carp-mover-sel"), true);
+/* v2.108: las notas libres se abren primero en consulta (solo lectura); «Editar nota» pasa al formulario. En el modo Consultar respaldo no se ofrece editar. */
+var notaConsultaId = null;
+function abrirNotaConsulta(id){
+  var n = state.notasViaje.filter(function(x){ return x.id===id; })[0]; if(!n) return;
+  notaConsultaId = id;
+  var v = viajePorId(n.viajeId), c = carpetaPorId(n.carpetaId);
+  document.getElementById("nc-titulo").textContent = "📝 " + (n.titulo || resumenTituloNota(n.texto) || "Nota");
+  var chips = ['<span class="bit-badge">'+(v ? '🧭 Proyecto '+escapeHtml(v.nombre) : '📌 Suelta')+'</span>'];
+  chips.push('<span class="bit-badge">'+(n.operativa ? (c ? c.ic+' '+escapeHtml(c.nombre) : '📥 Sin clasificar') : '📖 Narrativa')+'</span>');
+  if(n.zona) chips.push('<span class="bit-badge fc-zona">📍 '+escapeHtml(n.zona)+'</span>');
+  if(n.fecha) chips.push('<span class="bit-badge">'+escapeHtml(fechaCortaDMA(n.fecha))+(n.hora ? ' · '+escapeHtml(n.hora) : '')+'</span>');
+  document.getElementById("nc-chips").innerHTML = chips.join("");
+  document.getElementById("nc-texto").innerHTML = formatearNotasHtml(n.texto, {nv:n.id}) || '<div class="vacio">Esta nota no tiene texto.</div>';
+  var fs = n.fotos || [], box = document.getElementById("nc-fotos");
+  box.innerHTML = fs.map(function(f, i){ return '<div class="nv-foto" data-i="'+i+'"><img id="nc-thumb-'+f.id+'" src="" alt="foto '+(i+1)+'"><span class="nv-n">📷'+(i+1)+'</span></div>'; }).join("");
+  fs.forEach(function(f){ leerFotoDB(f.id).then(function(dt){ var im = document.getElementById("nc-thumb-"+f.id); if(im && dt) im.src = dt; }); });
+  box.querySelectorAll(".nv-foto img").forEach(function(im){
+    im.addEventListener("click", function(){ abrirFotoNarrativa(fs.map(function(f){ return {id:f.id, nombre:f.nombre, comentario:f.comentario, copiaLocal:f.copiaLocal}; }), parseInt(im.parentNode.dataset.i,10), null); });
+  });
+  document.getElementById("nc-editar").style.display = visorActivo ? "none" : "block";
+  document.getElementById("modal-nota-consulta").classList.add("on");
+}
+function cerrarNotaConsulta(){ notaConsultaId = null; document.getElementById("modal-nota-consulta").classList.remove("on"); }
+document.getElementById("nc-x").addEventListener("click", cerrarNotaConsulta);
+document.getElementById("nc-cerrar").addEventListener("click", cerrarNotaConsulta);
+document.getElementById("nc-editar").addEventListener("click", function(){
+  var id = notaConsultaId, n = state.notasViaje.filter(function(x){ return x.id===id; })[0];
+  cerrarNotaConsulta();
+  if(n) abrirNotaViaje(n.viajeId, id);
+});
 function abrirNotaOperativa(k, id){
-  if(k==="nv"){ var n = state.notasViaje.filter(function(x){ return x.id===id; })[0]; if(n && !visorActivo) abrirNotaViaje(n.viajeId, id); }
+  if(k==="nv"){ abrirNotaConsulta(id); }
   else { state.consultaVolverA = "carpetas"; verRegistroExistente(id, "carpetas"); }
 }
 function quitarCarpetaDeNotas(cid){
@@ -13023,7 +13247,7 @@ function rutasConRegistro(){
   return m;
 }
 function listarCarpetaActual(){
-  var dir = carpNav.pila[carpNav.pila.length-1], lista = document.getElementById("carp-lista");
+  var dir = carpNav.pila[carpNav.pila.length-1], lista = document.getElementById("explor-lista");   // v2.108: antes compartía id con la lista de Carpetas de viaje
   var rutaActual = carpNav.nombres.slice(1).join("/"), conReg = rutasConRegistro();
   var enMedios = /^(Fotos|Videos)(\/|$)/.test(rutaActual) || /^[^\/]+\/(Fotos|Videos)(\/|$)/.test(rutaActual);
   document.getElementById("carp-ruta").textContent = "📁 " + carpNav.nombres.join(" / ");
