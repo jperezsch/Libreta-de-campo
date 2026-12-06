@@ -949,6 +949,17 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 .cons-proyecto{font-size:.76rem; color:var(--texto-sec); opacity:.85; margin:0 0 1px;}
 .cons-proyecto b{color:var(--texto-sec); font-weight:600;}
 
+
+.bit-panel{background:#eaf1ec; border:1px solid #b9cdc0; border-radius:12px; padding:10px; margin-bottom:10px;}
+.bit-panel .bit-chips{margin:8px 0 6px;} .bit-panel .bit-indice{margin:4px 0 0;}
+.btn-carp-destacado{display:block; width:100%; box-sizing:border-box; text-align:left; border:0; border-radius:12px; padding:12px 14px; margin:0 0 10px; background:#1f5f46; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25);}
+.btn-carp-destacado small{display:block; font-weight:400; font-size:.74rem; opacity:.85; margin-top:2px;}
+details.bit-dia>summary.bit-dia-cab{list-style:none; cursor:pointer;} details.bit-dia>summary::-webkit-details-marker{display:none;}
+details.bit-dia>summary.bit-dia-cab::before{content:"▾"; margin-right:6px;} details.bit-dia:not([open])>summary.bit-dia-cab::before{content:"▸";}
+details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
+.bit-cab .bit-carp{margin-left:auto; border:0; background:transparent; font-size:.95rem; padding:2px 6px; opacity:.55; cursor:pointer; line-height:1;}
+.bit-cab .bit-carp:hover,.bit-cab .bit-carp:active{opacity:1;}
+.carp-agregar .mini-btn{background:#e3efe8; border-color:#9bbfaa;}
 /* v2.104 */
 .bit-buscar{width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--borde); border-radius:10px; font-size:.9rem; background:var(--card); color:inherit;}
 .bit-chips{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;}
@@ -1468,8 +1479,6 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
   <div class="pad">
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
       <button type="button" class="mini-btn" id="btn-carp-volver">← Volver</button>
-      <button type="button" class="mini-btn" id="btn-carp-ficha">＋ Ficha</button>
-      <button type="button" class="mini-btn" id="btn-carp-pick">📥 Agregar notas</button>
       <button type="button" class="mini-btn" id="btn-carp-exportar">📤 Exportar carpetas</button>
       <button type="button" class="mini-btn" id="btn-carp-importar">📥 Importar carpetas</button>
       <input type="file" id="carp-input-imp" accept="application/json,.json" style="display:none;">
@@ -1480,7 +1489,7 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
       <button type="button" class="chip-bit" id="carp-g-zona">Por zona</button>
       <select id="carp-zona" style="flex:1; min-width:0;"></select>
     </div>
-    <div class="campo-ayuda" style="margin-bottom:8px;">Las fichas son copias propias: si borras el proyecto, la sesión o el registro de origen, la ficha se conserva. «Exportar carpetas» genera un respaldo aparte.</div>
+    <div class="campo-ayuda" style="margin-bottom:8px;">Los apuntes son copias propias: si borras el proyecto, la sesión o el registro de origen, la ficha se conserva. «Exportar carpetas» genera un respaldo aparte.</div>
     <div id="carp-lista"></div>
     <div style="height:90px;"></div>
   </div>
@@ -1488,22 +1497,24 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 <div class="screen" id="s-bitacora">
   <div class="topbar"><div class="brand"><span class="ic">📖</span><div><h2 id="bit-titulo">Bitácora</h2><p class="sub" id="bit-sub">Notas generales del proyecto y notas de sus sesiones</p></div></div></div>
   <div class="pad">
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+    <div class="bit-panel">
+      <input type="search" id="bit-buscar" class="bit-buscar" placeholder="🔍 Buscar en la bitácora…" spellcheck="false" autocomplete="off">
+      <div class="bit-chips" id="bit-chips">
+        <button type="button" class="chip-bit" data-bf="todo">Todo</button>
+        <button type="button" class="chip-bit" data-bf="proy">🧭 Proyecto</button>
+        <button type="button" class="chip-bit" data-bf="ses">Sesiones</button>
+        <button type="button" class="chip-bit" data-bf="reg">📋 Registros</button>
+        <button type="button" class="chip-bit" data-bf="op">📌 Operativas</button>
+      </div>
+      <details class="bit-indice" id="bit-indice"><summary>📑 Índice de la bitácora</summary><div id="bit-indice-cuerpo"></div></details>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
       <button type="button" class="mini-btn" id="btn-bit-volver">← Volver</button>
       <button type="button" class="mini-btn" id="btn-bit-nota">＋ Nota</button>
-      <button type="button" class="mini-btn" id="btn-bit-carpetas">🗂 Carpetas de viaje</button>
       <button type="button" class="mini-btn" id="btn-bit-exportar">⬇️ Exportar (.html)</button>
     </div>
+    <button type="button" class="btn-carp-destacado" id="btn-bit-carpetas">🗂 Carpetas de viaje<small>Contactos, direcciones, dónde comer…</small></button>
     <div id="bit-ficha"></div>
-    <input type="search" id="bit-buscar" class="bit-buscar" placeholder="🔍 Buscar en la bitácora…" spellcheck="false" autocomplete="off">
-    <div class="bit-chips" id="bit-chips">
-      <button type="button" class="chip-bit" data-bf="todo">Todo</button>
-      <button type="button" class="chip-bit" data-bf="proy">🧭 Proyecto</button>
-      <button type="button" class="chip-bit" data-bf="ses">Sesiones</button>
-      <button type="button" class="chip-bit" data-bf="reg">📋 Registros</button>
-      <button type="button" class="chip-bit" data-bf="op">📌 Operativas</button>
-    </div>
-    <details class="bit-indice" id="bit-indice"><summary>📑 Índice de la bitácora</summary><div id="bit-indice-cuerpo"></div></details>
     
     <div id="bit-lista"></div>
     <div style="height:90px;"></div>
@@ -1593,14 +1604,14 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 <div class="modal-bg" id="modal-ficha">
   <div class="modal">
     <button type="button" class="modal-x" id="ficha-x">✕</button>
-    <h3 id="ficha-cabecera">🗂 Ficha de viaje</h3>
+    <h3 id="ficha-cabecera">🗂 Apunte de viaje</h3>
     <div class="field"><label>Carpeta</label><select id="ficha-carpeta"></select></div>
     <div class="field"><label>Título</label><input type="text" id="ficha-titulo" spellcheck="true" placeholder="Ej.: Don Luis (guía), Picada El Sauce"></div>
-    <div class="field"><label>Zona</label><input type="text" id="ficha-zona" list="dl-ficha-zona" spellcheck="false" placeholder="Ej.: Región de Atacama"><datalist id="dl-ficha-zona"></datalist></div>
+    <div class="field"><label>Zona (opcional)</label><input type="text" id="ficha-zona" list="dl-ficha-zona" spellcheck="false" placeholder="Ej.: Rucamanque, Temuco"><span class="campo-ayuda">Se rellena sola con la «Localidad general» de la sesión de la nota. En notas de proyecto queda vacía: escríbela aquí si quieres ordenarla por zona.</span><datalist id="dl-ficha-zona"></datalist></div>
     <div class="field"><label>Detalle</label><textarea id="ficha-texto" spellcheck="true" style="min-height:130px;" placeholder="Teléfono, dirección, horarios, indicaciones…"></textarea></div>
     <div class="campo-ayuda" id="ficha-origen" style="margin-bottom:8px;"></div>
-    <button type="button" class="btnfull btn-primary" id="ficha-guardar">💾 Guardar ficha</button>
-    <button type="button" class="btnfull btn-secondary" id="ficha-borrar" style="display:none; margin-bottom:0;">🗑 Borrar ficha</button>
+    <button type="button" class="btnfull btn-primary" id="ficha-guardar">💾 Guardar apunte</button>
+    <button type="button" class="btnfull btn-secondary" id="ficha-borrar" style="display:none; margin-bottom:0;">🗑 Borrar apunte</button>
   </div>
 </div>
 <div class="modal-bg" id="modal-carp-pick">
@@ -4278,7 +4289,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-06 · v2.104";
+var APP_BUILD = "2026-12-06 · v2.105";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -6487,7 +6498,7 @@ state.viajeGestionId = null;  // panel de gestión abierto en Exportar
 state.bitacoraViajeId = null;
 state.bitacoraVolverA = "lista";
 state.bitSoloNarr = false;    // v2.79: «Ocultar operativas» (botón arriba en la Bitácora)
-state.bitVerReg = true; state.bitFiltro = "todo"; state.bitBuscar = "";       // v2.79: «Intercalar registros» (resumidos)
+state.bitVerReg = true; state.bitFiltro = "todo"; state.bitBuscar = ""; state.bitDiasCerrados = {};       // v2.79: «Intercalar registros» (resumidos)
 function guardarViajes(){ return setLS(LSK.viajes, JSON.stringify(state.viajes)); }
 function guardarNotasViaje(){ return setLS(LSK.notasViaje, JSON.stringify(state.notasViaje)); }
 function guardarViajeActivo(){ return setLS(LSK.viajeAct, state.viajeActivoId || "-"); }
@@ -7170,7 +7181,7 @@ function renderBitacora(){
   var html = dias.map(function(dia, di){
     var idDia = "bit-dia-"+di;
     indice.push('<a data-ir="'+idDia+'"><b>'+escapeHtml(fechaLargaBit(dia.fecha))+'</b></a>');
-    return '<div class="bit-dia" id="'+idDia+'"><div class="bit-dia-cab"><span>'+escapeHtml(fechaLargaBit(dia.fecha))+'</span><span class="bit-dia-n">'+dia.items.length+(dia.items.length===1?' entrada':' entradas')+'</span></div>'+
+    return '<details class="bit-dia" id="'+idDia+'" data-dia="'+escapeHtml(dia.fecha)+'"'+(state.bitDiasCerrados[dia.fecha] ? '' : ' open')+'><summary class="bit-dia-cab"><span>'+escapeHtml(fechaLargaBit(dia.fecha))+'</span><span class="bit-dia-n">'+dia.items.length+(dia.items.length===1?' entrada':' entradas')+'</span></summary>'+
     dia.items.map(function(x){
       if(x.k==="rc"){
         var colr = colorSesion(x.sesionId);
@@ -7187,18 +7198,20 @@ function renderBitacora(){
       var idEnt = "bit-e-"+x.id;
       indice.push('<a data-ir="'+idEnt+'" style="padding-left:24px;">'+escapeHtml((esProy?"🧭 ":"📝 ")+(x.hora ? x.hora+" · " : "")+tit)+'</a>');
       return '<div class="bit-entrada '+(esProy?'bit-proy ':'bit-ses ')+(x.operativa?'nota-op':'nota-nar')+'" id="'+idEnt+'" data-k="'+x.k+'" data-id="'+x.id+'" style="border-left-color:'+color+';">'+
-        '<div class="bit-cab"><span>'+(esProy?'🧭':'📝')+' '+escapeHtml(x.hora)+'</span>'+origen+(x.operativa?'<span class="bit-badge" style="background:#d3e3f1; color:#1d4766;">📌 Operativa</span>':'')+'</div>'+
+        '<div class="bit-cab"><span>'+(esProy?'🧭':'📝')+' '+escapeHtml(x.hora)+'</span>'+origen+(x.operativa?'<span class="bit-badge" style="background:#d3e3f1; color:#1d4766;">📌 Operativa</span>':'')+'<button type="button" class="bit-carp" data-k="'+x.k+'" data-id="'+x.id+'" title="Guardar en una carpeta de viaje" aria-label="Guardar en una carpeta de viaje">🗂</button></div>'+
         (x.titulo ? '<div class="bit-tit">'+escapeHtml(x.titulo)+'</div>' : '')+
         (x.texto ? '<div class="narr-notas">'+formatearNotasHtml(x.texto, ctx)+'</div>' : '')+
-        fotosHtml+'<button type="button" class="mini-btn bit-carp" data-k="'+x.k+'" data-id="'+x.id+'">🗂 A carpeta de viaje</button></div>';
-    }).join("")+'</div>';
+        fotosHtml+'</div>';
+    }).join("")+'</details>';
   }).join("");
   cont.innerHTML = html;
+  cont.querySelectorAll("details.bit-dia").forEach(function(d){ d.addEventListener("toggle", function(){ if(d.open) delete state.bitDiasCerrados[d.dataset.dia]; else state.bitDiasCerrados[d.dataset.dia] = true; }); });
   idxCuerpo.innerHTML = indice.join("");
   idxCuerpo.querySelectorAll("a[data-ir]").forEach(function(a){
     a.addEventListener("click", function(){
       var el = document.getElementById(a.dataset.ir); document.getElementById("bit-indice").open = false;
-      if(el) el.scrollIntoView({block:"start", behavior:"smooth"});
+      var dd = el && el.closest ? el.closest("details.bit-dia") : null; if(dd) dd.open = true; if(el && el.tagName==="DETAILS") el.open = true;
+      if(el) setTimeout(function(){ el.scrollIntoView({block:"start", behavior:"smooth"}); }, 30);
     });
   });
   ent.forEach(function(x){
@@ -7300,7 +7313,7 @@ function renderCarpetas(){
   document.getElementById("carp-g-zona").classList.toggle("on", state.carpGrupo==="zona");
   var sz = document.getElementById("carp-zona");
   sz.innerHTML = '<option value="">Todas las zonas</option>'+zonasConocidas().filter(function(z){ return state.fichasViaje.some(function(f){ return f.zona===z; }); }).map(function(z){ return '<option value="'+escapeHtml(z)+'"'+(z===state.carpZona?' selected':'')+'>'+escapeHtml(z)+'</option>'; }).join("");
-  document.getElementById("carp-sub").textContent = state.fichasViaje.length + (state.fichasViaje.length===1 ? " ficha guardada" : " fichas guardadas") + (busca ? " · "+lista.length+" coinciden" : "");
+  document.getElementById("carp-sub").textContent = state.fichasViaje.length + (state.fichasViaje.length===1 ? " apunte guardado" : " apuntes guardados") + (busca ? " · "+lista.length+" coinciden" : "");
   var cmp = function(a,b){ return (a.zona||"~").localeCompare(b.zona||"~","es") || (a.titulo||"").localeCompare(b.titulo||"","es"); };
   var html = "";
   if(state.carpGrupo==="carpeta"){
@@ -7308,8 +7321,8 @@ function renderCarpetas(){
       var fs = lista.filter(function(f){ return f.carpetaId===c.id; }).sort(cmp);
       if(!fs.length && busca) return;
       html += '<details class="carp-det" data-cid="'+c.id+'"'+(busca && fs.length ? ' open' : '')+'><summary><span>'+c.ic+' '+escapeHtml(c.nombre)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
-        (fs.length ? fs.map(function(f){ return htmlFicha(f, "carpeta"); }).join("") : '<div class="vacio" style="padding:8px 4px;">Sin fichas todavía.</div>')+
-        '<div class="carp-acc"><button type="button" class="mini-btn carp-ren" data-cid="'+c.id+'">✎ Renombrar carpeta</button><button type="button" class="mini-btn carp-del" data-cid="'+c.id+'">🗑 Quitar carpeta</button></div></div></details>';
+        (fs.length ? fs.map(function(f){ return htmlFicha(f, "carpeta"); }).join("") : '<div class="vacio" style="padding:8px 4px;">Sin apuntes todavía.</div>')+
+        '<div class="carp-acc carp-agregar"><button type="button" class="mini-btn carp-add-notas" data-cid="'+c.id+'">📥 Agregar notas existentes</button><button type="button" class="mini-btn carp-add-apunte" data-cid="'+c.id+'">✍️ Escribir apunte nuevo</button></div><div class="carp-acc"><button type="button" class="mini-btn carp-ren" data-cid="'+c.id+'">✎ Renombrar carpeta</button><button type="button" class="mini-btn carp-del" data-cid="'+c.id+'">🗑 Quitar carpeta</button></div></div></details>';
     });
   } else {
     var zonas = {}; lista.forEach(function(f){ var z = f.zona || "Sin zona"; (zonas[z] = zonas[z] || []).push(f); });
@@ -7318,8 +7331,8 @@ function renderCarpetas(){
       html += '<details class="carp-det" open><summary><span>📍 '+escapeHtml(z)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+fs.map(function(f){ return htmlFicha(f, "zona"); }).join("")+'</div></details>';
     });
   }
-  if(!state.fichasViaje.length) html = '<div class="vacio">Aún no hay fichas.<br>Usa «＋ Ficha» o «📥 Agregar notas» para clasificar notas existentes, o el botón «📁 Carpeta de viaje» en una nota de la Bitácora.</div>' + html;
-  else if(!lista.length) html = '<div class="vacio">Ninguna ficha coincide con la búsqueda.</div>';
+  if(!state.fichasViaje.length) html = '<div class="vacio">Aún no hay apuntes.<br>Abre una carpeta y usa «📥 Agregar notas existentes» o «✍️ Escribir apunte nuevo». También puedes tocar 🗂 en cualquier nota de la Bitácora.</div>' + html;
+  else if(!lista.length) html = '<div class="vacio">Ningún apunte coincide con la búsqueda.</div>';
   cont.innerHTML = html;
 }
 document.getElementById("carp-buscar").addEventListener("input", function(){ state.carpBuscar = this.value; renderCarpetas(); });
@@ -7331,6 +7344,10 @@ function abrirCarpetas(){ state.carpetasVolverA = (state.currentView==="carpetas
 document.getElementById("btn-bit-carpetas").addEventListener("click", abrirCarpetas);
 document.getElementById("btn-ir-carpetas").addEventListener("click", abrirCarpetas);
 document.getElementById("carp-lista").addEventListener("click", function(e){
+  var an = e.target.closest ? e.target.closest(".carp-add-notas") : null;
+  if(an){ abrirPick(an.dataset.cid); return; }
+  var ap = e.target.closest ? e.target.closest(".carp-add-apunte") : null;
+  if(ap){ var fn = fichaNuevaVacia(); fn.carpetaId = ap.dataset.cid; abrirFichaModal(fn, true); return; }
   var ed = e.target.closest ? e.target.closest(".fc-edit") : null;
   if(ed){ abrirFicha(ed.dataset.fid); return; }
   var rn = e.target.closest ? e.target.closest(".carp-ren") : null;
@@ -7340,7 +7357,7 @@ document.getElementById("carp-lista").addEventListener("click", function(e){
     var c2 = carpetaPorId(dl.dataset.cid); if(!c2) return;
     if(state.carpetasViaje.length<=1){ toast("Debe quedar al menos una carpeta"); return; }
     var n = state.fichasViaje.filter(function(f){ return f.carpetaId===c2.id; }).length;
-    if(!confirm("¿Quitar la carpeta «"+c2.nombre+"»?"+(n ? "\n\nSus "+n+" fichas pasan a «Otros»." : ""))) return;
+    if(!confirm("¿Quitar la carpeta «"+c2.nombre+"»?"+(n ? "\n\nSus "+n+" apuntes pasan a «Otros»." : ""))) return;
     var destino = carpetaPorId("c_otros") && c2.id!=="c_otros" ? "c_otros" : state.carpetasViaje.filter(function(x){ return x.id!==c2.id; })[0].id;
     state.fichasViaje.forEach(function(f){ if(f.carpetaId===c2.id) f.carpetaId = destino; });
     state.carpetasViaje = state.carpetasViaje.filter(function(x){ return x.id!==c2.id; });
@@ -7354,7 +7371,7 @@ function llenarSelectCarpetas(sel, valor){
 }
 function abrirFichaModal(f, nueva){
   fichaEdit = {f:f, nueva:nueva};
-  document.getElementById("ficha-cabecera").textContent = nueva ? "🗂 Nueva ficha de viaje" : "🗂 Ficha de viaje";
+  document.getElementById("ficha-cabecera").textContent = nueva ? "🗂 Nuevo apunte de viaje" : "🗂 Apunte de viaje";
   llenarSelectCarpetas(document.getElementById("ficha-carpeta"), f.carpetaId || "c_otros");
   document.getElementById("ficha-titulo").value = f.titulo || "";
   document.getElementById("ficha-zona").value = f.zona || "";
@@ -7395,11 +7412,11 @@ document.getElementById("ficha-guardar").addEventListener("click", function(){
 });
 document.getElementById("ficha-borrar").addEventListener("click", function(){
   if(!fichaEdit || fichaEdit.nueva) return;
-  if(!confirm("¿Borrar esta ficha de las carpetas de viaje? No se puede deshacer.")) return;
+  if(!confirm("¿Borrar este apunte de las carpetas de viaje? No se puede deshacer.")) return;
   state.fichasViaje = state.fichasViaje.filter(function(x){ return x.id!==fichaEdit.f.id; });
   guardarFichas(); cerrarFicha(); renderCarpetas();
 });
-document.getElementById("btn-carp-ficha").addEventListener("click", function(){ abrirFichaModal(fichaNuevaVacia(), true); });
+
 /* ---- seleccionar y clasificar notas existentes ---- */
 var pickSel = {};
 function notasParaClasificar(){
@@ -7421,12 +7438,12 @@ function renderPickNotas(){
   document.getElementById("pick-aplicar").textContent = "Clasificar "+n+(n===1?" nota":" notas");
   document.getElementById("pick-aplicar").disabled = !n;
 }
-document.getElementById("btn-carp-pick").addEventListener("click", function(){
+function abrirPick(cid){
   if(visorActivo){ toast("Estás consultando un respaldo", 3000); return; }
   pickSel = {}; document.getElementById("pick-buscar").value = "";
-  llenarSelectCarpetas(document.getElementById("pick-carpeta"), "c_otros");
+  llenarSelectCarpetas(document.getElementById("pick-carpeta"), cid || "c_otros");
   document.getElementById("modal-carp-pick").classList.add("on"); renderPickNotas();
-});
+}
 document.getElementById("pick-buscar").addEventListener("input", renderPickNotas);
 document.getElementById("pick-lista").addEventListener("change", function(e){ var cb = e.target; if(cb && cb.dataset && cb.dataset.id){ pickSel[cb.dataset.id] = cb.checked; renderPickNotas(); } });
 document.getElementById("pick-carpeta").addEventListener("change", function(){
@@ -7453,11 +7470,11 @@ document.getElementById("pick-aplicar").addEventListener("click", function(){
 });
 /* ---- respaldo propio de las carpetas (independiente del resto de la app) ---- */
 document.getElementById("btn-carp-exportar").addEventListener("click", function(){
-  if(!state.fichasViaje.length){ toast("Aún no hay fichas que exportar"); return; }
+  if(!state.fichasViaje.length){ toast("Aún no hay apuntes que exportar"); return; }
   var data = {app:"Libreta de Campo", tipo:"carpetas-de-viaje", version:1, exportado:new Date().toISOString(), carpetas:state.carpetasViaje, fichas:state.fichasViaje};
   var hoy = new Date().toISOString().slice(0,10);
   descargarBlobArchivo(new Blob([JSON.stringify(data, null, 1)], {type:"application/json"}), "Carpetas_de_viaje_"+hoy+".json");
-  toast("📤 Carpetas exportadas ("+state.fichasViaje.length+" fichas)", 3500);
+  toast("📤 Carpetas exportadas ("+state.fichasViaje.length+" apuntes)", 3500);
 });
 document.getElementById("btn-carp-importar").addEventListener("click", function(){ document.getElementById("carp-input-imp").click(); });
 document.getElementById("carp-input-imp").addEventListener("change", function(){
@@ -7471,7 +7488,7 @@ document.getElementById("carp-input-imp").addEventListener("change", function(){
       (d.carpetas||[]).forEach(function(c){ if(c && c.id && !idsC[c.id]){ state.carpetasViaje.push({id:c.id, nombre:c.nombre||"Carpeta", ic:c.ic||"📁"}); idsC[c.id] = true; } });
       var idsF = {}; state.fichasViaje.forEach(function(f){ idsF[f.id] = true; });
       var n = 0; d.fichas.forEach(function(f){ if(f && f.id && !idsF[f.id]){ if(!idsC[f.carpetaId]) f.carpetaId = "c_otros"; state.fichasViaje.push(f); idsF[f.id] = true; n++; } });
-      guardarCarpetas(); guardarFichas(); renderCarpetas(); toast("📥 "+n+(n===1?" ficha importada":" fichas importadas"), 3500);
+      guardarCarpetas(); guardarFichas(); renderCarpetas(); toast("📥 "+n+(n===1?" apunte importado":" apuntes importados"), 3500);
     }catch(e){ toast("Ese archivo no es un respaldo de carpetas de viaje", 4000); }
   };
   rd.readAsText(file);
