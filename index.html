@@ -954,6 +954,13 @@ html[data-tema="noche"] .cons-codigo-top{background:#2b4a39; color:#e8e5da; bord
 .bit-panel .bit-chips{margin:8px 0 6px;} .bit-panel .bit-indice{margin:4px 0 0;}
 .btn-carp-destacado{display:block; width:100%; box-sizing:border-box; text-align:left; border:0; border-radius:12px; padding:12px 14px; margin:0 0 10px; background:#1f5f46; color:#fff; font-size:1rem; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25);}
 .btn-carp-destacado small{display:block; font-weight:400; font-size:.74rem; opacity:.85; margin-top:2px;}
+/* v2.107: Bitácora en dos bloques (botones a la izquierda, Carpetas de viaje a la derecha) y botón de Registros algo más destacado */
+.bit-barra{display:flex; gap:8px; align-items:stretch; margin:0 0 10px;}
+.bit-barra-izq{display:flex; flex-direction:column; gap:6px; flex:0 0 auto;}
+.bit-barra-izq .mini-btn{text-align:left;}
+.bit-barra-der{flex:1 1 0; min-width:0; display:flex;}
+.bit-barra-der .btn-carp-destacado{margin:0; height:100%; display:flex; flex-direction:column; justify-content:center;}
+.mini-btn.mini-btn-carp{background:var(--verde-cl); border-color:var(--verde); color:var(--verde-osc); font-weight:700; font-size:.9rem; padding:8px 14px; min-height:40px; box-shadow:0 1px 4px rgba(0,0,0,.18);}
 details.bit-dia>summary.bit-dia-cab{list-style:none; cursor:pointer;} details.bit-dia>summary::-webkit-details-marker{display:none;}
 details.bit-dia>summary.bit-dia-cab::before{content:"▾"; margin-right:6px;} details.bit-dia:not([open])>summary.bit-dia-cab::before{content:"▸";}
 details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
@@ -1030,7 +1037,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
       </div>
     </div>
     </div>
-    <div style="margin:0 0 8px;"><button type="button" class="mini-btn" id="btn-ir-carpetas">🗂 Carpetas de viaje</button> <button type="button" class="mini-btn" id="btn-nota-suelta">＋ Nota suelta</button></div>
+    <div style="margin:0 0 8px;"><button type="button" class="mini-btn mini-btn-carp" id="btn-ir-carpetas">🗂 Carpetas de viaje</button> <button type="button" class="mini-btn" id="btn-nota-suelta">＋ Nota suelta</button></div>
     <details class="filtros-det gestion-det" id="det-proyectos">
       <summary id="sum-proyectos">🧭 Gestión de proyectos</summary>
       <div class="filtros-cuerpo" id="gp-cuerpo"></div>
@@ -1511,12 +1518,16 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
       </div>
       <details class="bit-indice" id="bit-indice"><summary>📑 Índice de la bitácora</summary><div id="bit-indice-cuerpo"></div></details>
     </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-      <button type="button" class="mini-btn" id="btn-bit-volver">← Volver</button>
-      <button type="button" class="mini-btn" id="btn-bit-nota">＋ Nota</button>
-      <button type="button" class="mini-btn" id="btn-bit-exportar">⬇️ Exportar (.html)</button>
+    <div class="bit-barra">
+      <div class="bit-barra-izq">
+        <button type="button" class="mini-btn" id="btn-bit-volver">← Volver</button>
+        <button type="button" class="mini-btn" id="btn-bit-nota">＋ Nota</button>
+        <button type="button" class="mini-btn" id="btn-bit-exportar">⬇️ Exportar (.html)</button>
+      </div>
+      <div class="bit-barra-der">
+        <button type="button" class="btn-carp-destacado" id="btn-bit-carpetas">🗂 Carpetas de viaje<small>Contactos, direcciones, dónde comer…</small></button>
+      </div>
     </div>
-    <button type="button" class="btn-carp-destacado" id="btn-bit-carpetas">🗂 Carpetas de viaje<small>Contactos, direcciones, dónde comer…</small></button>
     <div id="bit-ficha"></div>
     
     <div id="bit-lista"></div>
@@ -1539,6 +1550,27 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <details class="cfg-bloque" id="cfg-sugerencias"><summary><span class="n">💡</span>Sugerencias de los campos</summary><div class="cfg-bloque-cuerpo" id="config-sugerencias"></div></details>
     <details class="cfg-bloque" id="cfg-datos"><summary><span class="n">🗂</span>Datos</summary><div class="cfg-bloque-cuerpo">
       <button type="button" class="btnfull btn-danger" id="btn-borrar-todo">🗑 Borrar todos los registros y sesiones</button>
+    </div></details>
+    <details class="cfg-bloque" id="cfg-creditos"><summary><span class="n">📜</span>Créditos y licencias</summary><div class="cfg-bloque-cuerpo" style="font-size:.84rem; line-height:1.45; color:var(--texto-sec);">
+      <p style="margin:0 0 8px;">Libreta de Campo (WikiTaxa) funciona sin servidor y no envía tus datos a ninguna parte. Usa estas bibliotecas y datos abiertos.</p>
+      <p style="margin:8px 0 2px; color:var(--texto);"><b>Incluidas en la app</b></p>
+      <ul style="margin:0 0 8px; padding-left:18px;">
+        <li>JSZip 3.10.1 (con pako): licencia MIT, © Stuart Knightley y colaboradores. JSZip se ofrece también bajo GPLv3.</li>
+        <li>piexifjs: licencia MIT, © 2014 y 2015 hMatoba.</li>
+        <li>SheetJS Community Edition (xlsx.js): licencia Apache 2.0, © SheetJS.</li>
+      </ul>
+      <p style="margin:8px 0 2px; color:var(--texto);"><b>Módulo de mapa</b></p>
+      <ul style="margin:0 0 8px; padding-left:18px;">
+        <li>MapLibre GL JS, PMTiles y maplibre-contour: licencia BSD de 3 cláusulas.</li>
+        <li>shpjs (lector de shapefile): licencia MIT.</li>
+      </ul>
+      <p style="margin:8px 0 2px; color:var(--texto);"><b>Datos del mapa</b></p>
+      <ul style="margin:0 0 8px; padding-left:18px;">
+        <li>© OpenStreetMap contributors (licencia ODbL), vía Protomaps y OpenFreeMap. Búsqueda de lugares: Nominatim.</li>
+        <li>Relieve: Mapterhorn, que reúne modelos de elevación abiertos, cada uno con su licencia (mapterhorn.com/attribution).</li>
+        <li>Imagen satelital en línea: Esri, Maxar, Earthstar Geographics.</li>
+      </ul>
+      <p style="margin:8px 0 0;">El texto completo de cada licencia está en el encabezado de los archivos y en el sitio de cada biblioteca.</p>
     </div></details>
     <div style="height:110px;"></div>
   </div>
@@ -4271,7 +4303,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-06 · v2.106";
+var APP_BUILD = "2026-12-06 · v2.107";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -4603,14 +4635,14 @@ function setLS(key, value){
   if(typeof visorActivo!=="undefined" && visorActivo) return true;   // v2.67: modo Consultar respaldo, no se guarda nada
   try{
     localStorage.setItem(key, value);
-    if(!avisoCuotaMostrado && key === LSK.reg){
+    if(!avisoCuotaMostrado && (key === LSK.reg || key === LSK.rec || key === LSK.notasViaje)){   // v2.107: también recorridos y notas, que son los que más crecen
       var u = usoLocalStorage();
       if(u.pct >= 70){ avisoCuotaMostrado = true; setTimeout(function(){ toast("⚠️ El almacenamiento de la app va en "+u.pct+"%. Exporta un respaldo (.zip) y considera archivar sesiones antiguas.", 6500); }, 1200); }
     }
     return true;
   }
   catch(e){
-    toast("⚠️ Almacenamiento local lleno. Exporta un respaldo (.json) y libera espacio.", 5000);
+    toast("⚠️ Almacenamiento local lleno: lo último que hiciste NO se guardó. Exporta un respaldo (.zip) y libera espacio.", 9000);   // v2.107
     return false;
   }
 }
@@ -6359,6 +6391,7 @@ function viajesOrdenadosVista(){
 }
 function sumaEspecies(r){ return (r.especies||[]).reduce(function(s,e){ return s+(parseInt(e.cantidad,10)||0); }, 0); }
 
+var zipFotosFaltantes = 0;   // v2.107: fotos referenciadas que no se pudieron incluir en el último .zip
 function generarPaqueteZip(idsSesiones, idsRegistros, idsViajes){
   if(typeof JSZip === "undefined"){ toast("No se pudo cargar el componente de compresión"); return Promise.reject(); }
   // v2.43: admite sesiones completas y registros sueltos a la vez (se suman); sin ninguno de los dos, todo.
@@ -6380,7 +6413,7 @@ function generarPaqueteZip(idsSesiones, idsRegistros, idsViajes){
   var zip = new JSZip();
   var carpetaFotos = zip.folder("fotos");
   var carpetaTracks = zip.folder("tracks");
-  var nombresUsados = {};
+  var nombresUsados = {}, fotosFaltantes = 0;
   function nombreUnico(base){
     var nombre = base, n = 2;
     while(nombresUsados[nombre]){ nombre = base.replace(/\.jpg$/,"") + "_" + n + ".jpg"; n++; }
@@ -6389,20 +6422,20 @@ function generarPaqueteZip(idsSesiones, idsRegistros, idsViajes){
   }
   var promesas = todasLasFotos.map(function(item){
     return leerFotoDB(item.foto.id).then(function(dataURL){
-      if(!dataURL) return;
+      if(!dataURL){ fotosFaltantes++; return; }
       var conExif = incrustarExif(dataURL, comentarioConEnlaceHD(item.foto), item.registro.lat, item.registro.lon, item.registro.altitud);
       var base64 = conExif.split(",")[1];
       var filename = nombreFotoExport(item.registro, item.foto);
       carpetaFotos.file(filename, base64, {base64:true});
-    }).catch(function(){});
+    }).catch(function(){ fotosFaltantes++; });
   });
   notasFiltradas.forEach(function(n){
     (n.fotos||[]).forEach(function(f){
       promesas.push(leerFotoDB(f.id).then(function(dataURL){
-        if(!dataURL) return;
+        if(!dataURL){ fotosFaltantes++; return; }
         var conExif = incrustarExif(dataURL, f.comentario||"", "", "", null);
         carpetaFotos.file(nombreArchivoFotoExport(n.id, f.nombre), conExif.split(",")[1], {base64:true});
-      }).catch(function(){}));
+      }).catch(function(){ fotosFaltantes++; }));
     });
   });
   registrosFiltrados.forEach(function(r){
@@ -6419,6 +6452,7 @@ function generarPaqueteZip(idsSesiones, idsRegistros, idsViajes){
     carpetaTracks.file(nom, gpx);
   });
   return Promise.all(promesas).then(function(){
+    zipFotosFaltantes = fotosFaltantes;
     var sesionesFiltradas = !haySel ? state.sesiones : state.sesiones.filter(function(s){
       return (idsSesiones && idsSesiones.indexOf(s.id)>=0) || registrosFiltrados.some(function(r){ return r.sesionId===s.id; });
     });
@@ -6429,6 +6463,8 @@ function generarPaqueteZip(idsSesiones, idsRegistros, idsViajes){
     });
     if(viajesIncl.length) data.viajes = viajesIncl;
     if(notasFiltradas.length) data.notasViaje = notasFiltradas;
+    var carpExp = carpetasParaExportar(notasFiltradas, registrosFiltrados);   // v2.107: nombres de las carpetas propias
+    if(carpExp.length) data.carpetasViaje = carpExp;
     // v2.93: las capas vinculadas a las sesiones o proyectos incluidos viajan en capas/ (GeoJSON)
     var idsSesIncl = sesionesFiltradas.map(function(s){ return s.id; }), idsViaIncl = viajesIncl.map(function(v){ return v.id; });
     var pCapas = (window.MapaPro && MapaPro.capasVinculadas) ? MapaPro.capasVinculadas(idsSesIncl, idsViaIncl).catch(function(){ return []; }) : Promise.resolve([]);
@@ -6464,7 +6500,8 @@ document.getElementById("btn-descargar-zip").addEventListener("click", function(
     URL.revokeObjectURL(url);
     copiarARespaldos("Respaldos", nomZip, blob, destinoRespaldos(sel.idsCarpeta));
     btn.disabled = false; btn.textContent = "📦 Respaldos (.zip)";
-    toast("✅ Paquete .zip listo — puedes compartirlo por WhatsApp como documento");
+    if(zipFotosFaltantes > 0) toast("⚠️ Paquete .zip listo, pero "+zipFotosFaltantes+(zipFotosFaltantes===1 ? " foto no se encontró y no va incluida" : " fotos no se encontraron y no van incluidas")+". Revisa las fotos de esos registros antes de borrar nada.", 10000);
+    else toast("✅ Paquete .zip listo — puedes compartirlo por WhatsApp como documento");
   }).catch(function(err){
     btn.disabled = false; btn.textContent = "📦 Respaldos (.zip)";
     toast("No se pudo generar el paquete");
@@ -7046,10 +7083,11 @@ document.getElementById("nv-guardar").addEventListener("click", function(){
   n.viajeId = document.getElementById("nv-proyecto").value || null;
   n.zona = document.getElementById("nv-zona").value.trim();
   if(!n.titulo && !n.texto && !(n.fotos||[]).length){ toast("Escribe algo o agrega una foto"); return; }
+  /* v2.107: si el almacenamiento está lleno la nota NO se guardó: se avisa (lo hace setLS), se deja la nota abierta para no perder el texto y no se dice «guardada» */
+  var previaNotas = state.notasViaje;
+  state.notasViaje = e.esNueva ? previaNotas.concat([n]) : previaNotas.map(function(x){ return x.id===n.id ? n : x; });
+  if(!guardarNotasViaje()){ state.notasViaje = previaNotas; return; }
   e.fotosQuitadas.forEach(function(id){ borrarFotoDB(id); });
-  if(e.esNueva) state.notasViaje.push(n);
-  else state.notasViaje = state.notasViaje.map(function(x){ return x.id===n.id ? n : x; });
-  guardarNotasViaje();
   notaViajeEdit = null;
   document.getElementById("modal-nota-viaje").classList.remove("on");
   toast(n.viajeId ? "Nota guardada en la bitácora" : "Nota suelta guardada");
@@ -7259,6 +7297,31 @@ state.carpetasViaje = []; state.carpGrupo = "carpeta"; state.carpBuscar = ""; st
 })();
 function guardarCarpetas(){ return setLS(KEY_CARPETAS, JSON.stringify(state.carpetasViaje)); }
 function carpetaPorId(id){ return id ? (state.carpetasViaje.filter(function(c){ return c.id===id; })[0] || null) : null; }
+/* v2.107: las carpetas propias viajan en respaldo.json (campo carpetasViaje). Van las que no son de base y las de base que usa alguna nota incluida. */
+function carpetasParaExportar(notas, registros, lista){
+  var usadas = {}, base = {};
+  (notas||[]).forEach(function(n){ if(n && n.carpetaId) usadas[n.carpetaId] = true; });
+  (registros||[]).forEach(function(r){ if(r && r.notaCarpetaId) usadas[r.notaCarpetaId] = true; });
+  CARPETAS_BASE.forEach(function(b){ base[b.id] = true; });
+  return (lista || state.carpetasViaje || []).filter(function(c){ return c && c.id && c.nombre && (usadas[c.id] || !base[c.id]); })
+    .map(function(c){ return {id:c.id, nombre:c.nombre, ic:c.ic || "📁"}; });
+}
+/* Suma las carpetas importadas a las locales sin duplicar: mismo id se conserva la local; mismo nombre con otro id se une a la local
+   y las notas y registros nuevos que la usaban pasan a la carpeta local. Devuelve la lista final. */
+function fusionarCarpetas(importadas, locales, notasNuevas, registrosNuevos){
+  var lista = (locales||[]).slice(), porId = {}, porNombre = {}, mapa = {};
+  lista.forEach(function(c){ porId[c.id] = c; porNombre[normalizarTextoComparar(c.nombre)] = c; });
+  (importadas||[]).forEach(function(c){
+    if(!c || !c.id || !c.nombre || porId[c.id]) return;
+    var igual = porNombre[normalizarTextoComparar(c.nombre)];
+    if(igual){ mapa[c.id] = igual.id; return; }
+    var nueva = {id:String(c.id), nombre:String(c.nombre), ic:c.ic || "📁"};
+    lista.push(nueva); porId[nueva.id] = nueva; porNombre[normalizarTextoComparar(nueva.nombre)] = nueva;
+  });
+  (notasNuevas||[]).forEach(function(n){ if(n && n.carpetaId && mapa[n.carpetaId]) n.carpetaId = mapa[n.carpetaId]; });
+  (registrosNuevos||[]).forEach(function(r){ if(r && r.notaCarpetaId && mapa[r.notaCarpetaId]) r.notaCarpetaId = mapa[r.notaCarpetaId]; });
+  return lista;
+}
 function textoLimpioNota(t){ return String(t||"").replace(/\[📷\d+\]/g, "").replace(/[ \t]+\n/g, "\n").trim(); }
 function resumenTituloNota(txt){ var t = textoLimpioNota(txt).replace(/\s+/g, " "); return t.length>48 ? t.slice(0,48)+"…" : t; }
 function llenarSelectCarpetas(sel, valor, conSin){
@@ -7357,7 +7420,7 @@ function renderCarpetas(){
       var fs = lista.filter(function(x){ return carpetaEfectiva(x)===c.id; });
       if(c.virtual && !fs.length) return;
       if(busca && !fs.length) return;
-      html += '<details class="carp-det" data-cid="'+c.id+'"'+((busca && fs.length) || (c.virtual && fs.length) ? ' open' : '')+'><summary><span>'+c.ic+' '+escapeHtml(c.nombre)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
+      html += '<details class="carp-det" data-cid="'+c.id+'"'+((busca && fs.length) ? ' open' : '')+'><summary><span>'+c.ic+' '+escapeHtml(c.nombre)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
         (fs.length ? fs.map(function(x){ return htmlItemCarp(x, false); }).join("") : '<div class="vacio" style="padding:8px 4px;">Sin notas todavía.</div>')+
         '<div class="carp-acc carp-agregar"><button type="button" class="mini-btn carp-add-nota" data-cid="'+c.id+'">＋ Nota en esta carpeta</button></div>'+
         (c.virtual ? '' : '<div class="carp-acc"><button type="button" class="mini-btn carp-ren" data-cid="'+c.id+'">✎ Renombrar carpeta</button><button type="button" class="mini-btn carp-del" data-cid="'+c.id+'">🗑 Quitar carpeta</button></div>')+'</div></details>';
@@ -12856,7 +12919,7 @@ function procesarArchivoZip(file){
       var sesiones = data.sesiones || [];
       var registros = data.registros || [];
       var recorridos = data.recorridos || [];
-      var viajes = data.viajes || [], notasViaje = data.notasViaje || [];
+      var viajes = data.viajes || [], notasViaje = data.notasViaje || [], carpetasViaje = data.carpetasViaje || [];
       // v2.67: las fotos no se guardan al leer el paquete (así se puede consultar sin tocar los datos): se guardan al importar
       var fotosZip = {};
       registros.forEach(function(r){
@@ -12871,7 +12934,7 @@ function procesarArchivoZip(file){
           if(entry) fotosZip[f.id] = entry;
         });
       });
-      return {nombre:file.name, sesiones:sesiones, registros:registros, recorridos:recorridos, viajes:viajes, notasViaje:notasViaje, fotosZip:fotosZip, seleccionado:true, valido:true, fotosImportadas:Object.keys(fotosZip).length};
+      return {nombre:file.name, sesiones:sesiones, registros:registros, recorridos:recorridos, viajes:viajes, notasViaje:notasViaje, carpetasViaje:carpetasViaje, fotosZip:fotosZip, seleccionado:true, valido:true, fotosImportadas:Object.keys(fotosZip).length};
     });
   });
 }
@@ -12896,7 +12959,7 @@ function leerUnRespaldo(file){
           } else {
             sesiones = [];
           }
-          resolve({nombre:file.name, sesiones:sesiones, registros:registros, recorridos:data.recorridos||[], viajes:data.viajes||[], notasViaje:data.notasViaje||[], fotosZip:{}, seleccionado:true, valido:true, fotosImportadas:0});
+          resolve({nombre:file.name, sesiones:sesiones, registros:registros, recorridos:data.recorridos||[], viajes:data.viajes||[], notasViaje:data.notasViaje||[], carpetasViaje:data.carpetasViaje||[], fotosZip:{}, seleccionado:true, valido:true, fotosImportadas:0});
         }catch(err){
           resolve({nombre:file.name, valido:false});
         }
@@ -13059,7 +13122,7 @@ function abrirVisorRespaldo(files){
 }
 function entrarVisor(items){
   var snap = {
-    sesiones:state.sesiones, registros:state.registros, recorridos:state.recorridos, viajes:state.viajes, notasViaje:state.notasViaje,
+    sesiones:state.sesiones, registros:state.registros, recorridos:state.recorridos, viajes:state.viajes, notasViaje:state.notasViaje, carpetasViaje:state.carpetasViaje,
     viajeActivoId:state.viajeActivoId, sesionActivaId:state.sesionActivaId, sesionBorrador:state.sesionBorrador, sesionEnPantallaId:state.sesionEnPantallaId,
     draft:state.draft, consultaId:state.consultaId, filtroSesionLista:state.filtroSesionLista, filtroTipo:state.filtroTipo, sesionEditando:state.sesionEditando,
     sesionGestionId:state.sesionGestionId, viajeGestionId:state.viajeGestionId, bitacoraViajeId:state.bitacoraViajeId, resaltarRegistroId:state.resaltarRegistroId
@@ -13084,6 +13147,8 @@ function entrarVisor(items){
   fotoCache = {};
   state.sesiones = comb.sesiones; state.registros = comb.registros; state.recorridos = comb.recorridos;
   state.viajes = comb.viajes; state.notasViaje = comb.notasViaje;
+  var carpImp = []; items.forEach(function(a){ carpImp = carpImp.concat(a.carpetasViaje||[]); });
+  state.carpetasViaje = fusionarCarpetas(carpImp, snap.carpetasViaje, comb.notasViaje, comb.registros);   // v2.107
   state.viajeActivoId = null; state.sesionActivaId = null; state.sesionBorrador = null; state.draft = null; state.consultaId = null;
   state.filtroSesionLista = ""; state.filtroTipo = ""; state.sesionEditando = false; state.sesionGestionId = null; state.viajeGestionId = null;
   state.sesionEnPantallaId = (ultimaSesion() && ultimaSesion().id) || null;
@@ -13099,7 +13164,7 @@ function salirVisorRespaldo(){
   var v = visor, sn = v.snap;
   visorActivo = false; visor = null;
   fotoCache = v.fotoCacheVivo;
-  state.sesiones = sn.sesiones; state.registros = sn.registros; state.recorridos = sn.recorridos; state.viajes = sn.viajes; state.notasViaje = sn.notasViaje;
+  state.sesiones = sn.sesiones; state.registros = sn.registros; state.recorridos = sn.recorridos; state.viajes = sn.viajes; state.notasViaje = sn.notasViaje; state.carpetasViaje = sn.carpetasViaje;
   state.viajeActivoId = sn.viajeActivoId; state.sesionActivaId = sn.sesionActivaId; state.sesionBorrador = sn.sesionBorrador; state.sesionEnPantallaId = sn.sesionEnPantallaId;
   state.draft = sn.draft; state.consultaId = sn.consultaId; state.filtroSesionLista = sn.filtroSesionLista; state.filtroTipo = sn.filtroTipo;
   state.sesionEditando = sn.sesionEditando; state.sesionGestionId = sn.sesionGestionId; state.viajeGestionId = sn.viajeGestionId;
@@ -13157,14 +13222,17 @@ function combinarConSeleccionados(){
   var idsRec = {}; recorridosComb.forEach(function(rc){ idsRec[rc.id]=true; });
   var viajesComb = state.viajes.slice(), idsVj = {}; viajesComb.forEach(function(v){ idsVj[v.id]=true; });
   var notasComb = state.notasViaje.slice(), idsNv = {}; notasComb.forEach(function(n){ idsNv[n.id]=true; });
+  var notasNuevas = [], registrosNuevos = [], carpImp = [];   // v2.107: para unir las carpetas sin duplicarlas
   archivosImportados.filter(function(a){return a.seleccionado;}).forEach(function(a){
+    carpImp = carpImp.concat(a.carpetasViaje||[]);
     (a.viajes||[]).forEach(function(v){ if(v && v.id && !idsVj[v.id]){ viajesComb.push(v); idsVj[v.id]=true; } });
-    (a.notasViaje||[]).forEach(function(n){ if(n && n.id && !idsNv[n.id]){ notasComb.push(n); idsNv[n.id]=true; } });
+    (a.notasViaje||[]).forEach(function(n){ if(n && n.id && !idsNv[n.id]){ notasComb.push(n); notasNuevas.push(n); idsNv[n.id]=true; } });
     (a.recorridos||[]).forEach(function(rc){ if(rc && rc.id && !idsRec[rc.id]){ rc.enCurso = false; recorridosComb.push(rc); idsRec[rc.id]=true; } });
     a.sesiones.forEach(function(s){ if(!idsSes[s.id]){ sesionesComb.push(s); idsSes[s.id]=true; } });
-    a.registros.forEach(function(r){ migrarLocalidadEspecifica(r); if(!idsReg[r.id]){ registrosComb.push(r); idsReg[r.id]=true; } });
+    a.registros.forEach(function(r){ migrarLocalidadEspecifica(r); if(!idsReg[r.id]){ registrosComb.push(r); registrosNuevos.push(r); idsReg[r.id]=true; } });
   });
-  return {sesiones:sesionesComb, registros:registrosComb, recorridos:recorridosComb, viajes:viajesComb, notasViaje:notasComb};
+  var carpComb = fusionarCarpetas(carpImp, state.carpetasViaje, notasNuevas, registrosNuevos);
+  return {sesiones:sesionesComb, registros:registrosComb, recorridos:recorridosComb, viajes:viajesComb, notasViaje:notasComb, carpetasViaje:carpComb};
 }
 /* v2.67: guarda en el teléfono las fotos del paquete, solo de lo que se importa */
 function guardarFotosDeImportados(items){
@@ -13186,19 +13254,21 @@ document.getElementById("btn-importar-seleccionados").addEventListener("click", 
   var agregadosRec = combinado.recorridos.length - (state.recorridos||[]).length;
   var agregadosNotas = combinado.notasViaje.length - state.notasViaje.length;
   var agregadosViajes = combinado.viajes.length - state.viajes.length;
+  var agregadasCarp = combinado.carpetasViaje.length - state.carpetasViaje.length;
   var itemsSel = archivosImportados.filter(function(a){ return a.seleccionado; });
   state.sesiones = combinado.sesiones;
   state.registros = combinado.registros;
   state.recorridos = combinado.recorridos;
   state.viajes = combinado.viajes;
   state.notasViaje = combinado.notasViaje;
-  guardarListaSesiones(); guardarRegistros(); guardarRecorridos(); guardarViajes(); guardarNotasViaje();
+  state.carpetasViaje = combinado.carpetasViaje;
+  guardarListaSesiones(); guardarRegistros(); guardarRecorridos(); guardarViajes(); guardarNotasViaje(); guardarCarpetas();
   archivosImportados = [];
   renderImportados();
   var btnImp = this; btnImp.disabled = true;
   guardarFotosDeImportados(itemsSel).then(function(nFotos){
     btnImp.disabled = false;
-    toast("Importado: "+agregadasSes+" sesión(es) y "+agregadosReg+" registro(s) nuevos"+(agregadosRec>0 ? ", "+agregadosRec+" recorrido(s)" : "")+(agregadosViajes>0 ? ", "+agregadosViajes+" proyecto(s)" : "")+(agregadosNotas>0 ? " y "+agregadosNotas+" nota(s) de bitácora" : "")+(nFotos ? " · "+nFotos+" foto(s)" : ""), 5200);
+    toast("Importado: "+agregadasSes+" sesión(es) y "+agregadosReg+" registro(s) nuevos"+(agregadosRec>0 ? ", "+agregadosRec+" recorrido(s)" : "")+(agregadosViajes>0 ? ", "+agregadosViajes+" proyecto(s)" : "")+(agregadosNotas>0 ? " y "+agregadosNotas+" nota(s) de bitácora" : "")+(agregadasCarp>0 ? " · "+agregadasCarp+(agregadasCarp===1 ? " carpeta de viaje" : " carpetas de viaje") : "")+(nFotos ? " · "+nFotos+" foto(s)" : ""), 5200);
     renderExportar();
   });
 });
@@ -13209,6 +13279,7 @@ document.getElementById("btn-descargar-unificado").addEventListener("click", fun
   if(combinado.recorridos.length) data.recorridos = combinado.recorridos;
   if(combinado.viajes.length) data.viajes = combinado.viajes;
   if(combinado.notasViaje.length) data.notasViaje = combinado.notasViaje;
+  var carpU = carpetasParaExportar(combinado.notasViaje, combinado.registros, combinado.carpetasViaje); if(carpU.length) data.carpetasViaje = carpU;   // v2.107
   var blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
   var url = URL.createObjectURL(blob); var a = document.createElement("a");
   var nomUni = nombreDescarga("todas_las_sesiones", "respaldo_unificado", "json");
