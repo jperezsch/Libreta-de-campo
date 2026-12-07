@@ -999,10 +999,21 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
 .bit-entrada.bit-ses{background:var(--card);}
 .bit-entrada .bit-carp{margin-top:6px;}
 .bit-reg{opacity:.92;}
-.carp-det{border:1px solid var(--borde); border-radius:10px; background:var(--card); margin:8px 0;}
-.carp-det>summary{cursor:pointer; padding:10px; font-weight:700; display:flex; justify-content:space-between; gap:8px;}
-.carp-det-cuerpo{padding:0 10px 10px;}
-.ficha-carp{border:1px solid var(--borde); border-radius:8px; padding:8px; margin:6px 0; background:rgba(0,0,0,.02);}
+.carp-intro{margin:0 0 8px;}
+.carp-det{border:1px solid var(--verde); border-radius:10px; background:var(--card); margin:10px 0; overflow:hidden; box-shadow:var(--sombra);}
+.carp-det>summary{list-style:none; cursor:pointer; padding:10px 12px; background:var(--verde-cl); color:var(--verde-osc); font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:8px;}
+.carp-det>summary::-webkit-details-marker{display:none;}
+.carp-det>summary::before{content:"▸"; flex:none; font-size:.9rem; align-self:flex-start; margin-top:2px;}
+.carp-det[open]>summary::before{content:"▾";}
+.carp-det[open]>summary{border-bottom:1px solid var(--verde);}
+.carp-cab{flex:1; min-width:0; display:flex; flex-direction:column;}
+.carp-nom{overflow-wrap:anywhere;}
+.carp-desc{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:.78rem; font-weight:400; color:var(--texto-sec); margin-top:2px; line-height:1.3; overflow-wrap:anywhere;}
+.carp-det[open] .carp-desc{display:block; overflow:visible;}
+.carp-det>summary .bit-dia-n{background:var(--verde); color:var(--card); border-radius:999px; padding:1px 9px; font-size:.78rem; font-weight:700;}
+.carp-det-cuerpo{padding:8px 10px 10px; background:var(--fondo);}
+.ficha-carp{border:1px solid var(--borde); border-left:4px solid var(--verde); border-radius:8px; padding:8px 10px; margin:6px 0; background:var(--card); box-shadow:var(--sombra);}
+#modal-carp-ficha{z-index:90;}
 .fc-cab{display:flex; justify-content:space-between; gap:6px; align-items:flex-start;}
 .fc-tit{font-weight:700; overflow-wrap:anywhere;}
 .fc-texto{white-space:pre-wrap; overflow-wrap:anywhere; margin-top:4px; font-size:.88rem;}
@@ -1422,14 +1433,15 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     </div>
 
     <div id="seccion-fotos-notas" class="bloque">
-      <div class="section-title"><span class="n">📝</span>Observaciones y notas</div>
+      <div class="section-title"><span class="n">📝</span>Observaciones y notas <button type="button" class="ayuda-q" data-ayuda="ayuda-notas-tipos" aria-label="Ayuda: notas narrativas y operativas" aria-expanded="false">?</button></div>
+      <div class="ayuda-txt" id="ayuda-notas-tipos"><p style="margin:0 0 8px;"><b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Nota narrativa</b> (la que se crea por defecto). Es parte integrante de la bitácora: relata el terreno, queda asociada a los registros de su sesión y conserva su lugar en la secuencia del tiempo. Se lee dentro de ese contexto.</p><p style="margin:0;"><b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Nota operativa</b> (se marca con 📌 Operativa). Registra información logística importante porque será útil después, una vez terminado el proyecto: contactos, accesos, alojamiento, permisos. También forma parte de la bitácora y, además, se conserva en Carpetas de viaje con valor propio, sin depender del proyecto ni de la sesión donde nació. Puede ser libre, sin sesión ni proyecto asociados.</p></div>
 
     
     <div class="field" id="campo-nota-titulo" style="display:none;">
       <label>Título de la nota</label>
       <input type="text" id="f-nota-titulo" spellcheck="true" placeholder="Un título breve para identificar esta nota">
     </div>
-    <div class="switch-row" id="nota-subtipo-wrap" style="display:none; margin-bottom:12px;"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar, la nota es narrativa (relato del terreno).</span></div><input type="checkbox" id="f-nota-operativa"></div>
+    <div class="switch-row" id="nota-subtipo-wrap" style="display:none; margin-bottom:12px;"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar: narrativa, parte de la bitácora en su lugar de la secuencia. Marcada: operativa, que además se conserva en Carpetas de viaje.</span></div><input type="checkbox" id="f-nota-operativa"></div>
     <div class="field" id="nota-carpeta-wrap" style="display:none;"><label>Carpeta de viaje</label><select id="f-nota-carpeta"></select><span class="campo-ayuda">Opcional: agrupa esta nota operativa en Carpetas de viaje.</span></div>
     <div class="switch-row" id="nota-codigo-wrap" style="display:none; margin-bottom:12px;"><div>Asignar código a esta nota</div><input type="checkbox" id="f-nota-con-codigo"></div>
     <div class="field">
@@ -1506,6 +1518,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
       <button type="button" class="mini-btn" id="btn-carp-volver">← Volver</button>
     </div>
+    <div class="campo-ayuda carp-intro">Recopilación de la información contenida en las notas operativas registradas, que convendrá tener a mano durante futuros proyectos.</div>
     <input type="search" id="carp-buscar" class="bit-buscar" placeholder="🔍 Buscar en las carpetas…" spellcheck="false" autocomplete="off">
     <div style="display:flex; gap:6px; align-items:center; margin:8px 0;"><label for="carp-zona" class="campo-ayuda" style="margin:0; white-space:nowrap;">Filtrar</label>
       <select id="carp-zona" style="flex:1; min-width:0;"></select>
@@ -1525,7 +1538,6 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
         <option value="az">🔤 Título A → Z</option>
         <option value="za">🔤 Título Z → A</option>
       </select></div>
-    <div class="campo-ayuda" style="margin-bottom:8px;">Aquí se reúnen las notas operativas de proyectos, sesiones y las sueltas. Tocar una nota la abre para consultarla (desde ahí se edita); con las casillas puedes mover varias a una carpeta. Las carpetas siguen el orden que elijas en «Ordenar carpetas»; en «Por temas» el botón ⚙ permite cambiar los temas y el orden.</div>
     <div class="carp-mover" id="carp-mover" style="display:none;"><span id="carp-mover-n">0</span><select id="carp-mover-sel"></select><button type="button" class="mini-btn" id="carp-mover-ok">Mover</button><button type="button" class="mini-btn" id="carp-mover-cancel">✕</button></div>
     <div id="carp-lista"></div>
     <div style="height:90px;"></div>
@@ -1696,7 +1708,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <button type="button" class="modal-x" id="nv-x">✕</button>
     <h3 id="nv-cabecera">📝 Nota del proyecto</h3>
     <div class="field"><label>Título (opcional)</label><input type="text" id="nv-titulo" spellcheck="true" placeholder="Un título breve"></div>
-    <div class="switch-row"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar, la nota es narrativa.</span></div><input type="checkbox" id="nv-operativa"></div>
+    <div class="switch-row"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar: narrativa, parte de la bitácora en su lugar de la secuencia. Marcada: operativa, que además se conserva en Carpetas de viaje.</span></div><input type="checkbox" id="nv-operativa"></div>
     <div class="field" id="nv-carpeta-wrap" style="display:none; margin-top:8px;"><label>Carpeta de viaje</label><select id="nv-carpeta"></select></div>
     <div class="field" style="margin-top:8px;"><label>Proyecto</label><select id="nv-proyecto"></select><span class="campo-ayuda">Opcional. Sin proyecto, la nota queda suelta y se ve en Carpetas de viaje (si es operativa).</span></div>
     <div class="field"><label>Zona (opcional)</label><input type="text" id="nv-zona" list="dl-nv-zona" spellcheck="false" placeholder="Ej.: Rucamanque, Temuco"><datalist id="dl-nv-zona"></datalist></div>
@@ -1750,6 +1762,17 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
         <button type="button" id="btn-lightbox-cerrar">Cerrar</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Modal v2.110: crear o editar una carpeta de viaje (nombre y descripción) -->
+<div class="modal-bg" id="modal-carp-ficha">
+  <div class="modal">
+    <button type="button" class="modal-x" id="mc-x" aria-label="Cerrar">✕</button>
+    <h3 id="mc-cab">📁 Nueva carpeta</h3>
+    <div class="field"><label for="mc-nombre">Nombre</label><input type="text" id="mc-nombre" spellcheck="true" autocomplete="off" placeholder="Ej.: Contactos en Aysén"></div>
+    <div class="field"><label for="mc-desc">Descripción</label><textarea id="mc-desc" spellcheck="true" style="min-height:90px;" placeholder="Qué información se guarda en esta carpeta"></textarea><span class="campo-ayuda">Se muestra bajo el nombre de la carpeta, para saber qué contiene.</span></div>
+    <button type="button" class="btnfull btn-primary" id="mc-guardar">💾 Guardar carpeta</button>
   </div>
 </div>
 
@@ -4359,7 +4382,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-06 · v2.109";
+var APP_BUILD = "2026-12-06 · v2.110";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -7365,6 +7388,20 @@ try{ var coGuardado = localStorage.getItem(KEY_CARP_ORDEN); if(coGuardado && /^(
   catch(e){ state.carpetasViaje = CARPETAS_BASE.map(function(x){ return {id:x.id, nombre:x.nombre, ic:x.ic}; }); }
 })();
 function guardarCarpetas(){ return setLS(KEY_CARPETAS, JSON.stringify(state.carpetasViaje)); }
+/* v2.110: cada carpeta tiene una descripción (campo desc). Las de base traen una por defecto que se puede editar; las propias la escribe Jorge al crearlas. */
+var DESC_BASE = {
+  c_contactos:"Personas e instituciones a quienes recurrir: guardaparques, guías, propietarios, colegas.",
+  c_direcciones:"Direcciones y lugares de referencia: campamentos, sitios de colecta, puntos de encuentro.",
+  c_comer:"Lugares para comer en ruta o cerca de la zona de trabajo.",
+  c_alojamiento:"Dónde dormir: cabañas, hospedajes y campings, con sus condiciones.",
+  c_abastecimiento:"Dónde cargar combustible y conseguir víveres y materiales.",
+  c_salud:"Postas, hospitales y teléfonos de emergencia más cercanos.",
+  c_permisos:"Permisos y autorizaciones, y las autoridades o propietarios que los otorgan.",
+  c_acceso:"Estado de los caminos, rutas de acceso, portones y restricciones de paso.",
+  c_otros:"Notas operativas que no calzan en otra carpeta."
+};
+var DESC_SIN_CLASIFICAR = "Notas operativas que todavía no tienen carpeta.";
+function descCarpeta(c){ if(!c) return ""; if(c.virtual) return DESC_SIN_CLASIFICAR; return (typeof c.desc === "string") ? c.desc : (DESC_BASE[c.id] || ""); }
 function carpetaPorId(id){ return id ? (state.carpetasViaje.filter(function(c){ return c.id===id; })[0] || null) : null; }
 /* v2.107: las carpetas propias viajan en respaldo.json (campo carpetasViaje). Van las que no son de base y las de base que usa alguna nota incluida. */
 function carpetasParaExportar(notas, registros, lista){
@@ -7373,7 +7410,7 @@ function carpetasParaExportar(notas, registros, lista){
   (registros||[]).forEach(function(r){ if(r && r.notaCarpetaId) usadas[r.notaCarpetaId] = true; });
   CARPETAS_BASE.forEach(function(b){ base[b.id] = true; });
   return (lista || state.carpetasViaje || []).filter(function(c){ return c && c.id && c.nombre && (usadas[c.id] || !base[c.id]); })
-    .map(function(c){ return {id:c.id, nombre:c.nombre, ic:c.ic || "📁"}; });
+    .map(function(c){ var o = {id:c.id, nombre:c.nombre, ic:c.ic || "📁"}; if(typeof c.desc === "string") o.desc = c.desc; return o; });
 }
 /* Suma las carpetas importadas a las locales sin duplicar: mismo id se conserva la local; mismo nombre con otro id se une a la local
    y las notas y registros nuevos que la usaban pasan a la carpeta local. Devuelve la lista final. */
@@ -7381,10 +7418,13 @@ function fusionarCarpetas(importadas, locales, notasNuevas, registrosNuevos){
   var lista = (locales||[]).slice(), porId = {}, porNombre = {}, mapa = {};
   lista.forEach(function(c){ porId[c.id] = c; porNombre[normalizarTextoComparar(c.nombre)] = c; });
   (importadas||[]).forEach(function(c){
-    if(!c || !c.id || !c.nombre || porId[c.id]) return;
+    if(!c || !c.id || !c.nombre) return;
+    var loc = porId[c.id] || porNombre[normalizarTextoComparar(c.nombre)];
+    if(loc && typeof loc.desc !== "string" && typeof c.desc === "string" && c.desc.trim()) loc.desc = c.desc;   // v2.110: la local sin descripción propia adopta la importada
+    if(porId[c.id]) return;
     var igual = porNombre[normalizarTextoComparar(c.nombre)];
     if(igual){ mapa[c.id] = igual.id; return; }
-    var nueva = {id:String(c.id), nombre:String(c.nombre), ic:c.ic || "📁"};
+    var nueva = {id:String(c.id), nombre:String(c.nombre), ic:c.ic || "📁"}; if(typeof c.desc === "string") nueva.desc = c.desc;
     lista.push(nueva); porId[nueva.id] = nueva; porNombre[normalizarTextoComparar(nueva.nombre)] = nueva;
   });
   (notasNuevas||[]).forEach(function(n){ if(n && n.carpetaId && mapa[n.carpetaId]) n.carpetaId = mapa[n.carpetaId]; });
@@ -7457,16 +7497,46 @@ function llenarSelectCarpetas(sel, valor, conSin){
   sel.innerHTML = (conSin ? '<option value="">Sin clasificar</option>' : '<option value="">(sin carpeta todavía)</option>')+
     cuerpoOpcionesCarpetas(valor)+'<option value="__nueva__">➕ Nueva carpeta…</option>';
   if(!valor) sel.value = "";
+  sel.dataset.prev = sel.value;
 }
-function crearCarpetaPreguntando(){
-  var nn = prompt("Nombre de la carpeta nueva:", "");
-  if(!nn || !nn.trim()) return null;
-  var c = {id:"c"+uid(), nombre:nn.trim(), ic:"📁"}; state.carpetasViaje.push(c); guardarCarpetas(); return c;
+/* v2.110: ventana para crear o editar una carpeta (nombre y descripción). alTerminar recibe la carpeta guardada, o null si se cancela. */
+var carpModal = null;
+function abrirModalCarpeta(c, alTerminar){
+  if(bloqueadoPorVisor()){ if(alTerminar) alTerminar(null); return; }
+  carpModal = {id: c ? c.id : null, fin: alTerminar || null};
+  document.getElementById("mc-cab").textContent = c ? "✎ Editar carpeta" : "📁 Nueva carpeta";
+  document.getElementById("mc-nombre").value = c ? c.nombre : "";
+  document.getElementById("mc-desc").value = c ? descCarpeta(c) : "";
+  document.getElementById("modal-carp-ficha").classList.add("on");
+  setTimeout(function(){ var i = document.getElementById("mc-nombre"); if(i) i.focus(); }, 80);
 }
+function cerrarModalCarpeta(c){
+  var m = carpModal; carpModal = null;
+  document.getElementById("modal-carp-ficha").classList.remove("on");
+  if(m && m.fin) m.fin(c || null);
+}
+document.getElementById("mc-x").addEventListener("click", function(){ cerrarModalCarpeta(null); });
+document.getElementById("modal-carp-ficha").addEventListener("click", function(e){ if(e.target===this) cerrarModalCarpeta(null); });
+document.getElementById("mc-guardar").addEventListener("click", function(){
+  if(!carpModal) return;
+  var nom = document.getElementById("mc-nombre").value.trim(), dsc = document.getElementById("mc-desc").value.trim();
+  if(!nom){ toast("Escribe un nombre para la carpeta"); return; }
+  var k = normalizarTextoComparar(nom), id0 = carpModal.id;
+  if(state.carpetasViaje.some(function(x){ return x.id !== id0 && normalizarTextoComparar(x.nombre) === k; })){ toast("Ya existe una carpeta con ese nombre"); return; }
+  var c = id0 ? carpetaPorId(id0) : null;
+  if(c){ c.nombre = nom; c.desc = dsc; }
+  else { c = {id:"c"+uid(), nombre:nom, ic:"📁", desc:dsc}; state.carpetasViaje.push(c); }
+  guardarCarpetas();
+  cerrarModalCarpeta(c);
+});
 function manejarSelectCarpeta(sel, conSin){
   sel.addEventListener("change", function(){
-    if(this.value !== "__nueva__") return;
-    var c = crearCarpetaPreguntando(); llenarSelectCarpetas(this, c ? c.id : "", conSin);
+    if(this.value !== "__nueva__"){ this.dataset.prev = this.value; return; }
+    var yo = this;
+    abrirModalCarpeta(null, function(c){
+      llenarSelectCarpetas(yo, c ? c.id : (yo.dataset.prev || ""), conSin);
+      if(c) yo.dispatchEvent(new Event("change", {bubbles:true}));
+    });
   });
 }
 function zonasConocidas(){
@@ -7527,10 +7597,8 @@ function htmlItemCarp(x, mostrarCarpeta){
   return '<div class="ficha-carp" data-k="'+x.k+'" data-id="'+x.id+'">'+
     '<div class="fc-cab"><label class="fc-sel"><input type="checkbox" class="fc-chk" data-id="'+x.id+'"'+(state.carpSel[x.id]?' checked':'')+'></label>'+
     '<span class="fc-tit fc-abrir">'+escapeHtml(x.titulo)+'</span></div>'+
-    '<div class="fc-chips"><span class="bit-badge">'+escapeHtml(x.origen)+'</span>'+(x.zona ? '<span class="bit-badge fc-zona">📍 '+escapeHtml(x.zona)+'</span>' : '')+
-      (mostrarCarpeta && c ? '<span class="bit-badge">'+c.ic+' '+escapeHtml(c.nombre)+'</span>' : '')+(x.nFotos ? '<span class="bit-badge">📷 '+x.nFotos+'</span>' : '')+'</div>'+
-    (x.texto ? '<div class="fc-texto fc-abrir">'+escapeHtml(x.texto)+'</div>' : '')+
-    '<div class="fc-meta">'+escapeHtml(x.fecha ? fechaCortaDMA(x.fecha) : "")+'</div></div>';
+    '<div class="fc-chips fc-abrir"><span class="bit-badge">'+escapeHtml(x.origen)+'</span>'+(x.zona ? '<span class="bit-badge fc-zona">📍 '+escapeHtml(x.zona)+'</span>' : '')+
+      (mostrarCarpeta && c ? '<span class="bit-badge">'+c.ic+' '+escapeHtml(c.nombre)+'</span>' : '')+'</div></div>';
 }
 function renderCarpetas(){
   var todas = notasOperativasTodas(), lista = ordenarNotasCarp(filtrarNotasCarp(todas)), busca = !!(state.carpBuscar||"").trim() || !!state.carpZona;
@@ -7553,10 +7621,11 @@ function renderCarpetas(){
       var fs = lista.filter(function(x){ return carpetaEfectiva(x)===c.id; });
       if(c.virtual && !fs.length) return;
       if(busca && !fs.length) return;
-      htmlB += '<details class="carp-det" data-cid="'+c.id+'"'+((busca && fs.length) ? ' open' : '')+'><summary><span>'+c.ic+' '+escapeHtml(c.nombre)+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
+      var dsc = descCarpeta(c);
+      htmlB += '<details class="carp-det" data-cid="'+c.id+'"'+((busca && fs.length) ? ' open' : '')+'><summary><span class="carp-cab"><span class="carp-nom">'+c.ic+' '+escapeHtml(c.nombre)+'</span>'+(dsc ? '<span class="carp-desc">'+escapeHtml(dsc)+'</span>' : '')+'</span><span class="bit-dia-n">'+fs.length+'</span></summary><div class="carp-det-cuerpo">'+
         (fs.length ? fs.map(function(x){ return htmlItemCarp(x, false); }).join("") : '<div class="vacio" style="padding:8px 4px;">Sin notas todavía.</div>')+
         '<div class="carp-acc carp-agregar"><button type="button" class="mini-btn carp-add-nota" data-cid="'+c.id+'">＋ Nota en esta carpeta</button></div>'+
-        (c.virtual ? '' : '<div class="carp-acc"><button type="button" class="mini-btn carp-ren" data-cid="'+c.id+'">✎ Renombrar carpeta</button><button type="button" class="mini-btn carp-del" data-cid="'+c.id+'">🗑 Quitar carpeta</button></div>')+'</div></details>';
+        (c.virtual ? '' : '<div class="carp-acc"><button type="button" class="mini-btn carp-ren" data-cid="'+c.id+'">✎ Editar carpeta</button><button type="button" class="mini-btn carp-del" data-cid="'+c.id+'">🗑 Quitar carpeta</button></div>')+'</div></details>';
      });
      if(htmlB && b.tema !== undefined) html += '<div class="carp-tema">'+(b.tema ? b.tema.ic+' '+escapeHtml(b.tema.nombre) : '📌 Otras carpetas')+'</div>';
      html += htmlB;
@@ -7691,13 +7760,13 @@ document.getElementById("carp-lista").addEventListener("click", function(e){
   var chk = t.closest(".fc-chk");
   if(chk){ state.carpSel[chk.dataset.id] = chk.checked; actualizarBarraMover(); return; }
   var nueva = t.closest("#btn-carp-nueva");
-  if(nueva){ var c0 = crearCarpetaPreguntando(); if(c0) renderCarpetas(); return; }
+  if(nueva){ abrirModalCarpeta(null, function(c0){ if(c0) renderCarpetas(); }); return; }
   var an = t.closest(".carp-add-nota");
   if(an){ abrirNotaViaje(null, null, {operativa:true, carpetaId:an.dataset.cid}); return; }
   var ab = t.closest(".fc-abrir");
   if(ab){ var it = ab.closest(".ficha-carp"); abrirNotaOperativa(it.dataset.k, it.dataset.id); return; }
   var rn = t.closest(".carp-ren");
-  if(rn){ var c = carpetaPorId(rn.dataset.cid); if(!c) return; var nn = prompt("Nuevo nombre de la carpeta:", c.nombre); if(nn && nn.trim()){ c.nombre = nn.trim(); guardarCarpetas(); renderCarpetas(); } return; }
+  if(rn){ var c = carpetaPorId(rn.dataset.cid); if(!c) return; abrirModalCarpeta(c, function(c1){ if(c1) renderCarpetas(); }); return; }
   var dl = t.closest(".carp-del");
   if(dl){
     var c2 = carpetaPorId(dl.dataset.cid); if(!c2) return;
