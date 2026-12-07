@@ -1179,6 +1179,7 @@ function ponerResaltado(p, fijo) {
 function botonVolverRegistro() {
   var b = $("mp-volver-reg"); if (!b) return;
   b.style.display = retorno && !eleccion ? "" : "none";
+  if (retorno) b.textContent = retorno.etiqueta || "↩ Volver al registro";
   var c = $("mp-cancelar-elec"); if (c) c.style.display = eleccion ? "" : "none";
 }
 /* v2.87: desde Ubicación manual de Nuevo se abre el mapa para tocar la coordenada; "Usar esta coordenada" vuelve a Nuevo con latitud y longitud cargadas */
@@ -1203,12 +1204,13 @@ async function usarCoordenadaElegida(pm) {
 }
 function volverAlRegistro() {
   if (!retorno) return;
+  if (retorno.volver) { var f = retorno.volver; retorno = null; botonVolverRegistro(); f(); return; }   /* v2.112: regreso general al punto de origen (vista, posición y ventana) */
   LC.verRegistroExistente(retorno.id, retorno.volverA);   /* si hay una edición pendiente y se cancela, sigue en el mapa */
 }
 function verPunto(reg) {
   if (!reg || !isFinite(reg.lat) || !isFinite(reg.lon)) { LC.toast("Este registro no tiene ubicación"); return; }
   pendienteVer = { lng: reg.lon, lat: reg.lat };
-  retorno = reg.id ? { id: reg.id, volverA: reg.volverA || null } : null;
+  retorno = (reg.volver || reg.id) ? { id: reg.id || null, volverA: reg.volverA || null, volver: reg.volver || null, etiqueta: reg.etiqueta || null } : null;
   LC.irA("mapa");
 }
 /* v2.67: acerca el mapa a un recorrido guardado (desde Exportar) */
