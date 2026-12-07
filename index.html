@@ -319,10 +319,14 @@ html[data-tema="noche"] .btn-activar-ses{color:var(--verde);}
 .narr-gal-cab{display:flex; align-items:center; gap:8px; padding:max(10px, env(safe-area-inset-top)) 12px 10px; color:#fff; border-bottom:1px solid rgba(255,255,255,.15);}
 .narr-gal-cab b{flex:1; font-size:.92rem;}
 .narr-gal-cab button{height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.12); color:#fff; font-size:.8rem; font-weight:800; cursor:pointer;}
-.narr-gal-cuerpo{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 6px calc(10px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:4px; align-content:start;}
-.narr-gal-grupo{grid-column:1 / -1; color:#cfe6d6; font-size:.78rem; font-weight:800; padding:10px 2px 2px; overflow-wrap:anywhere;}
-.narr-gal-grupo small{font-weight:400; color:#9db8a5;}
-.narr-gal-item{position:relative; aspect-ratio:1; padding:0; border:2px solid transparent; border-radius:6px; overflow:hidden; background:#222; cursor:pointer;}
+.narr-gal-cuerpo{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2px 4px calc(12px + env(safe-area-inset-bottom));}
+/* v2.114: cada registro es una sección (subtítulo pequeño + sus fotos); la rejilla reparte todo el ancho y las fotos quedan pegadas a su subtítulo */
+.narr-gal-seccion{margin-top:14px;}
+.narr-gal-seccion:first-child{margin-top:6px;}
+.narr-gal-grupo{color:#cfe6d6; font-size:.66rem; font-weight:700; letter-spacing:.02em; line-height:1.2; padding:0 2px 3px; overflow-wrap:anywhere;}
+.narr-gal-grupo small{font-weight:400; color:#9db8a5; font-size:.64rem;}
+.narr-gal-rejilla{display:grid; gap:3px;}
+.narr-gal-item{position:relative; aspect-ratio:1; width:100%; padding:0; border:2px solid transparent; border-radius:6px; overflow:hidden; background:#222; cursor:pointer;}
 .narr-gal-item img{width:100%; height:100%; object-fit:cover; display:block;}
 .narr-gal-item.actual{border-color:#6ed08c;}
 .narr-gal-item .n{position:absolute; left:3px; bottom:3px; background:rgba(0,0,0,.65); color:#fff; font-size:.62rem; padding:1px 6px; border-radius:8px;}
@@ -4442,7 +4446,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-07 · v2.113";
+var APP_BUILD = "2026-12-07 · v2.114";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -6493,21 +6497,30 @@ function abrirGaleriaNarr(){
       });
     }, {root:cuerpo, rootMargin:"300px"});
   }
+  /* v2.114: columnas por sección: hasta 3 en teléfono (5 y 7 en pantallas anchas); una sección con pocas fotos reparte todo el ancho entre ellas */
+  var maxCols = window.innerWidth < 600 ? 3 : (window.innerWidth < 900 ? 5 : 7), rejilla = null;
   narrFotosActuales.forEach(function(it, i){
     var clave = it.regId || "_";
-    if(clave !== grupoPrevio){
+    if(clave !== grupoPrevio || !rejilla){
       grupoPrevio = clave;
+      var sec = document.createElement("section"); sec.className = "narr-gal-seccion";
       if(it.titulo){
         var h = document.createElement("div"); h.className = "narr-gal-grupo";
         h.innerHTML = escapeHtml(it.titulo)+" <small>· "+conteo[clave]+(conteo[clave]===1 ? " foto" : " fotos")+"</small>";
-        cuerpo.appendChild(h);
+        sec.appendChild(h);
       }
+      rejilla = document.createElement("div"); rejilla.className = "narr-gal-rejilla";
+      var nGrupo = conteo[clave], cols = Math.min(nGrupo, maxCols);
+      rejilla.style.gridTemplateColumns = "repeat("+cols+", minmax(0, 1fr))";
+      rejilla.dataset.ar = nGrupo === 1 ? "16/10" : (nGrupo === 2 ? "4/3" : "1");
+      sec.appendChild(rejilla); cuerpo.appendChild(sec);
     }
     var b = document.createElement("button"); b.type = "button"; b.className = "narr-gal-item"+(i===narrFotoIndiceActual ? " actual" : ""); b.dataset.i = i;
     b.setAttribute("aria-label", "Foto "+(i+1)+" de "+n+(it.titulo ? ", "+it.titulo : ""));
     b.innerHTML = '<img alt=""><span class="n">'+(i+1)+'</span>';
     if(narrGalMini[it.fotoId]) b.querySelector("img").src = narrGalMini[it.fotoId];
-    cuerpo.appendChild(b);
+    b.style.aspectRatio = rejilla.dataset.ar;
+    rejilla.appendChild(b);
     if(narrGalObs) narrGalObs.observe(b);
     else narrGalCola.push(function(){ return miniaturaDeItem(it).then(function(m){ if(m && b.isConnected) b.querySelector("img").src = m; }); });
   });
