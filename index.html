@@ -272,8 +272,8 @@ html[data-tema="noche"] .btn-activar-ses{color:var(--verde);}
 .narr-foto-cap{color:#fff; font-size:.85rem; padding:12px 14px; text-align:center;}
 /* v2.74: visor a pantalla completa, con giro, tamaño real y apertura como archivo */
 #modal-narr-foto.grande{padding:0; align-items:stretch; justify-content:stretch;}
-#modal-narr-foto.grande .narr-foto-inner{max-width:none; max-height:none; width:100%; height:100%; border-radius:0;}
-#modal-narr-foto.grande .narr-foto-imgwrap{flex:1 1 auto; min-height:0; display:flex; overflow:hidden;}
+#modal-narr-foto.grande .narr-foto-inner{max-width:none; max-height:none; width:100%; height:100%; border-radius:0; position:relative; display:block; background:#000;}
+#modal-narr-foto.grande .narr-foto-imgwrap{position:absolute; top:0; right:0; bottom:0; left:0; display:flex; overflow:hidden;}   /* v2.113: la imagen usa toda la pantalla */
 #modal-narr-foto.grande #narr-foto-box{position:relative; flex:none; margin:auto; width:100%; height:100%;}
 #modal-narr-foto.grande .narr-foto-imgwrap img{position:absolute; max-height:none; width:auto; height:auto; max-width:none; transform-origin:center center;}
 #modal-narr-foto.grande .narr-foto-imgwrap.real{overflow:auto; touch-action:pan-x pan-y pinch-zoom; -webkit-overflow-scrolling:touch;}
@@ -299,9 +299,33 @@ html[data-tema="noche"] .btn-activar-ses{color:var(--verde);}
 .narr-foto-herr{display:flex; gap:6px; padding:8px 10px 0; justify-content:center; flex-wrap:wrap;}
 .narr-foto-herr button{flex:1 1 0; min-width:0; padding:9px 4px; border-radius:10px; border:1.5px solid rgba(255,255,255,.55); background:rgba(255,255,255,.12); color:#fff; font-size:.78rem; font-weight:700; cursor:pointer; white-space:nowrap;}
 .narr-foto-herr button.on{background:#fff; color:#111;}
-#modal-narr-foto.grande .narr-foto-tit{padding:6px 14px 0; font-size:.8rem;}
-#modal-narr-foto.grande .narr-foto-cap{padding:4px 14px 6px; font-size:.78rem; max-height:3.6em; overflow:auto;}
-#modal-narr-foto.grande .narr-foto-ver{margin:0 10px 8px; padding:8px; font-size:.82rem; width:calc(100% - 20px);}
+#modal-narr-foto.grande .narr-foto-tit{padding:0 8px; font-size:.8rem; text-shadow:0 1px 3px #000; pointer-events:none;}
+#modal-narr-foto.grande .narr-foto-cap{padding:2px 8px 4px; font-size:.78rem; max-height:3.6em; overflow:auto; text-shadow:0 1px 3px #000;}
+#modal-narr-foto.grande .narr-foto-ver{margin:4px 4px 0; padding:8px; font-size:.82rem; width:calc(100% - 8px);}
+#modal-narr-foto.grande .narr-foto-herr{padding:6px 0 0;}
+#modal-narr-foto.grande .narr-foto-herr button{background:rgba(0,0,0,.55); flex:1 1 auto; padding-left:4px; padding-right:4px; font-size:.74rem; white-space:nowrap;}
+#modal-narr-foto.grande .narr-foto-herr button.on{background:#fff;}
+#modal-narr-foto.grande .narr-foto-zoom{bottom:auto; top:44px; right:10px;}
+/* v2.113: barra superior (Galería, Ir al registro) y pie superpuestos a la imagen; tocar la imagen los oculta */
+.narr-foto-barra{position:absolute; top:max(6px, env(safe-area-inset-top)); right:44px; z-index:3; display:flex; gap:6px; pointer-events:none;}
+.narr-foto-barra button{pointer-events:auto; align-items:center; height:30px; padding:0 11px; border-radius:15px; border:1px solid rgba(255,255,255,.6); background:rgba(0,0,0,.6); color:#fff; font-size:.76rem; font-weight:800; white-space:nowrap; cursor:pointer;}
+.narr-foto-barra button:active{background:rgba(0,0,0,.85);}
+.narr-foto-pie{position:absolute; left:0; right:0; bottom:0; z-index:3; display:flex; flex-direction:column; align-items:stretch; padding:30px 8px calc(8px + env(safe-area-inset-bottom)); background:linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.62) 62%, rgba(0,0,0,0) 100%); pointer-events:none;}
+.narr-foto-pie button, .narr-foto-pie .narr-foto-cap{pointer-events:auto;}
+#modal-narr-foto.grande .narr-foto-pie .narr-foto-hd{position:static; align-self:flex-start; margin:0 0 6px 4px;}
+#modal-narr-foto.sin-controles .narr-foto-barra, #modal-narr-foto.sin-controles .narr-foto-pie, #modal-narr-foto.sin-controles .narr-foto-nav, #modal-narr-foto.sin-controles .narr-foto-x, #modal-narr-foto.sin-controles .narr-foto-contador{opacity:0; visibility:hidden;}
+/* v2.113: galería de todas las imágenes conservadas */
+.narr-galeria{position:absolute; top:0; right:0; bottom:0; left:0; z-index:8; background:#0d0d0d; display:flex; flex-direction:column;}
+.narr-gal-cab{display:flex; align-items:center; gap:8px; padding:max(10px, env(safe-area-inset-top)) 12px 10px; color:#fff; border-bottom:1px solid rgba(255,255,255,.15);}
+.narr-gal-cab b{flex:1; font-size:.92rem;}
+.narr-gal-cab button{height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(255,255,255,.6); background:rgba(255,255,255,.12); color:#fff; font-size:.8rem; font-weight:800; cursor:pointer;}
+.narr-gal-cuerpo{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 6px calc(10px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:4px; align-content:start;}
+.narr-gal-grupo{grid-column:1 / -1; color:#cfe6d6; font-size:.78rem; font-weight:800; padding:10px 2px 2px; overflow-wrap:anywhere;}
+.narr-gal-grupo small{font-weight:400; color:#9db8a5;}
+.narr-gal-item{position:relative; aspect-ratio:1; padding:0; border:2px solid transparent; border-radius:6px; overflow:hidden; background:#222; cursor:pointer;}
+.narr-gal-item img{width:100%; height:100%; object-fit:cover; display:block;}
+.narr-gal-item.actual{border-color:#6ed08c;}
+.narr-gal-item .n{position:absolute; left:3px; bottom:3px; background:rgba(0,0,0,.65); color:#fff; font-size:.62rem; padding:1px 6px; border-radius:8px;}
 .version-info{font-size:.75rem; color:var(--texto-sec); text-align:center; margin:8px 0 4px;}
 .empty .ic{font-size:2.8rem; margin-bottom:10px;}
 
@@ -1804,25 +1828,35 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
 
 <!-- Visor de fotos de solo lectura, para la vista narrativa (Libreta) -->
 <div class="modal-bg narr-foto-bg grande" id="modal-narr-foto">
-  <div class="narr-foto-inner">
+  <div class="narr-foto-inner" id="narr-foto-inner">
     <div class="narr-foto-imgwrap" id="narr-foto-imgwrap">
       <div id="narr-foto-box"><img id="narr-foto-img"></div>
       <button type="button" class="narr-foto-nav prev" id="narr-foto-prev" style="display:none;">‹</button>
       <button type="button" class="narr-foto-nav next" id="narr-foto-next" style="display:none;">›</button>
       <button type="button" class="narr-foto-x" id="narr-foto-x" aria-label="Cerrar">✕</button>
-      <button type="button" class="narr-foto-hd" id="narr-foto-hd" aria-label="Esta imagen tiene copia HD en la carpeta local. Toca para ir a la carpeta">📁 HD en carpeta</button>
       <div class="narr-foto-contador" id="narr-foto-contador" style="display:none;"></div>
       <div class="narr-foto-zoom" id="narr-foto-zoom"></div>
     </div>
-    <div class="narr-foto-herr">
-      <button type="button" id="narr-foto-girar" aria-label="Girar la foto 90 grados">⟳ Girar</button>
-      <button type="button" id="narr-foto-real" aria-label="Alternar entre foto ajustada a la pantalla y tamaño real">🔍 Tamaño real</button>
-      <button type="button" id="narr-foto-archivo" aria-label="Abrir la foto como archivo en otra pestaña">↗ Abrir archivo</button>
+    <!-- v2.113: la imagen ocupa toda la pantalla; la barra superior y el pie se superponen y se ocultan tocando la imagen -->
+    <div class="narr-foto-barra" id="narr-foto-barra">
+      <button type="button" id="narr-foto-galeria" style="display:none;" aria-label="Ver todas las fotos en una galería">▦ Galería</button>
+      <button type="button" id="narr-foto-ir-reg" style="display:none;" aria-label="Ir al registro de esta foto">📄 Ir al registro</button>
     </div>
-    <div class="narr-foto-tit" id="narr-foto-tit"></div>
-    <div class="narr-foto-cap" id="narr-foto-cap"></div>
-    <button type="button" class="narr-foto-ver" id="narr-foto-orig" style="display:none;">🖼️ Ver original (carpeta)</button>
-    <button type="button" class="narr-foto-ver" id="narr-foto-ver-reg" style="display:none;">📄 Ver datos de este registro</button>
+    <div class="narr-foto-pie" id="narr-foto-pie">
+      <button type="button" class="narr-foto-hd" id="narr-foto-hd" aria-label="Esta imagen tiene copia HD en la carpeta local. Toca para ir a la carpeta">📁 HD en carpeta</button>
+      <div class="narr-foto-tit" id="narr-foto-tit"></div>
+      <div class="narr-foto-cap" id="narr-foto-cap"></div>
+      <button type="button" class="narr-foto-ver" id="narr-foto-orig" style="display:none;">🖼️ Ver original (carpeta)</button>
+      <div class="narr-foto-herr">
+        <button type="button" id="narr-foto-girar" aria-label="Girar la foto 90 grados">⟳ Girar</button>
+        <button type="button" id="narr-foto-real" aria-label="Alternar entre foto ajustada a la pantalla y tamaño real">🔍 Tamaño real</button>
+        <button type="button" id="narr-foto-archivo" aria-label="Abrir la foto como archivo en otra pestaña">↗ Abrir archivo</button>
+      </div>
+    </div>
+    <div class="narr-galeria" id="narr-galeria" style="display:none;">
+      <div class="narr-gal-cab"><b id="narr-gal-tit">Galería</b><button type="button" id="narr-gal-cerrar" aria-label="Cerrar la galería y volver a la foto">✕ Cerrar</button></div>
+      <div class="narr-gal-cuerpo" id="narr-gal-cuerpo"></div>
+    </div>
   </div>
 </div>
 
@@ -4408,7 +4442,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-07 · v2.112";
+var APP_BUILD = "2026-12-07 · v2.113";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -6189,6 +6223,7 @@ var narrZoom = {s:1, x:0, y:0};
 var narrFotoToken = 0;
 var narrRot = 0;       // v2.74: giro en grados (0, 90, 180, 270)
 var narrReal = false;  // v2.74: tamaño real (sin ajustar a la pantalla), con desplazamiento
+var narrDim = {w:0, h:0};  // v2.113: tamaño de la imagen mostrada (ya girada) con zoom 1, para limitar el desplazamiento
 function listaGaleriaGlobal(){
   var items = [];
   state.registros.forEach(function(r){
@@ -6206,8 +6241,12 @@ function disponerFotoNarr(){
   var img = document.getElementById("narr-foto-img"), box = document.getElementById("narr-foto-box"), wrap = document.getElementById("narr-foto-imgwrap");
   var nw = img.naturalWidth, nh = img.naturalHeight; if(!nw || !nh) return;
   var cw = wrap.clientWidth, ch = wrap.clientHeight; if(!cw || !ch) return; var giro = narrRot % 180 !== 0;
-  var bw = giro ? nh : nw, bh = giro ? nw : nh, k = narrReal ? 1 : Math.min(cw/bw, ch/bh);
+  var bw = giro ? nh : nw, bh = giro ? nw : nh;
+  /* v2.113: en pantalla vertical la imagen ocupa todo el ancho, sin márgenes a los costados; si queda más alta que la pantalla se desplaza hacia arriba y abajo.
+     En pantalla horizontal se ajusta completa. */
+  var k = narrReal ? 1 : (ch >= cw ? cw/bw : Math.min(cw/bw, ch/bh));
   var w = nw*k, h = nh*k, RW = giro ? h : w, RH = giro ? w : h;
+  narrDim = {w:RW, h:RH};
   if(narrReal){ box.style.width = RW+"px"; box.style.height = RH+"px"; }
   else { box.style.width = "100%"; box.style.height = "100%"; RW = cw; RH = ch; }
   img.style.width = w+"px"; img.style.height = h+"px";
@@ -6215,12 +6254,13 @@ function disponerFotoNarr(){
   wrap.classList.toggle("real", narrReal);
   var br = document.getElementById("narr-foto-real"); if(br){ br.classList.toggle("on", narrReal); br.textContent = narrReal ? "🔍 Ajustar" : "🔍 Tamaño real"; }
   if(narrReal){ wrap.scrollLeft = Math.max(0,(RW-cw)/2); wrap.scrollTop = Math.max(0,(RH-ch)/2); }
+  else if(narrZoom.s===1 && !narrZoom.x && !narrZoom.y && narrDim.h > ch+1){ narrZoom.y = (narrDim.h-ch)/2; }   // v2.113: una foto más alta que la pantalla parte mostrando su parte superior
   aplicarZoomNarr();
 }
 function aplicarZoomNarr(){
   var img = document.getElementById("narr-foto-img"), box = document.getElementById("narr-foto-box");
   img.style.transform = narrRot ? "rotate("+narrRot+"deg)" : "";
-  box.style.transform = (narrZoom.s===1 || narrReal) ? "" : "translate("+narrZoom.x+"px,"+narrZoom.y+"px) scale("+narrZoom.s+")";
+  box.style.transform = ((narrZoom.s===1 && !narrZoom.x && !narrZoom.y) || narrReal) ? "" : "translate("+narrZoom.x+"px,"+narrZoom.y+"px) scale("+narrZoom.s+")";
   var z = document.getElementById("narr-foto-zoom");
   z.style.display = narrZoom.s>1.01 ? "block" : "none";
   z.textContent = Math.round(narrZoom.s*100)+"%";
@@ -6228,8 +6268,9 @@ function aplicarZoomNarr(){
 function limitarZoomNarr(){
   var wrap = document.getElementById("narr-foto-imgwrap");
   narrZoom.s = Math.max(1, Math.min(6, narrZoom.s));
-  if(narrZoom.s===1){ narrZoom.x = 0; narrZoom.y = 0; return; }
-  var mx = (narrZoom.s-1)*wrap.clientWidth/2, my = (narrZoom.s-1)*wrap.clientHeight/2;
+  /* v2.113: el límite sale del tamaño real de la imagen mostrada; con zoom 1 solo se desplaza hacia arriba y abajo si es más alta que la pantalla */
+  var cw = wrap.clientWidth, ch = wrap.clientHeight, dw = narrDim.w || cw, dh = narrDim.h || ch;
+  var mx = Math.max(0, (dw*narrZoom.s - cw)/2), my = Math.max(0, (dh*narrZoom.s - ch)/2);
   narrZoom.x = Math.max(-mx, Math.min(mx, narrZoom.x));
   narrZoom.y = Math.max(-my, Math.min(my, narrZoom.y));
 }
@@ -6255,7 +6296,7 @@ document.getElementById("narr-foto-archivo").addEventListener("click", function(
 function mostrarFotoNarrativaEnIndice(){
   var f = narrFotosActuales[narrFotoIndiceActual];
   if(!f) return;
-  narrRot = 0; narrReal = false; reiniciarZoomNarr();
+  narrRot = 0; narrReal = false; narrDim = {w:0, h:0}; reiniciarZoomNarr();
   var token = ++narrFotoToken;
   var img = document.getElementById("narr-foto-img");
   if(f.dataURL) img.src = f.dataURL;
@@ -6263,14 +6304,9 @@ function mostrarFotoNarrativaEnIndice(){
   document.getElementById("narr-foto-tit").textContent = f.titulo || "";
   document.getElementById("narr-foto-tit").style.display = f.titulo ? "block" : "none";
   document.getElementById("narr-foto-cap").textContent = f.comentario||f.nombre||"";
-  var btnReg = document.getElementById("narr-foto-ver-reg");
-  // v2.54: desde la vista Consulta el botón es solo una X que cierra el visor
-  var enConsulta = state.currentView === "consulta";
-  // v2.55: la X de cierre pasó a la esquina superior derecha de la imagen (#narr-foto-x); abajo solo queda "Ver datos" fuera de Consulta
-  btnReg.style.display = (f.regId && !enConsulta) ? "block" : "none";
-  btnReg.classList.remove("solo-x");
-  btnReg.textContent = "📄 Ver datos de este registro";
-  btnReg.setAttribute("aria-label", "Ver datos de este registro");
+  /* v2.113: «Ir al registro» está siempre disponible (también desde Consulta, porque al navegar se pasa por fotos de otros registros) y «Galería» cuando hay más de una foto */
+  document.getElementById("narr-foto-ir-reg").style.display = f.regId ? "inline-flex" : "none";
+  document.getElementById("narr-foto-galeria").style.display = narrFotosActuales.length > 1 ? "inline-flex" : "none";
   liberarOriginalVisor();
   var btnOrig = document.getElementById("narr-foto-orig");
   btnOrig.style.display = rutaOriginalCarpeta(f) ? "block" : "none";
@@ -6307,14 +6343,14 @@ function abrirFotoNarrativa(listaFotosDelRegistro, indiceInicial, regId){
       listaFotosDelRegistro.forEach(function(f){ g.forEach(function(it){ if(it.fotoId===f.id && !it.dataURL && f.dataURL) it.dataURL = f.dataURL; }); });
       narrFotosActuales = g; narrFotoIndiceActual = idx;
       mostrarFotoNarrativaEnIndice();
-      document.getElementById("modal-narr-foto").classList.add("on"); disponerFotoNarr();
+      document.getElementById("modal-narr-foto").classList.remove("sin-controles"); document.getElementById("modal-narr-foto").classList.add("on"); disponerFotoNarr();
       return;
     }
   }
   narrFotosActuales = listaFotosDelRegistro.map(function(f){ return {regId:null, fotoId:f.id, nombre:f.nombre, comentario:f.comentario, copiaLocal:f.copiaLocal||"", dataURL:f.dataURL, titulo:""}; });
   narrFotoIndiceActual = indiceInicial;
   mostrarFotoNarrativaEnIndice();
-  document.getElementById("modal-narr-foto").classList.add("on"); disponerFotoNarr();
+  document.getElementById("modal-narr-foto").classList.remove("sin-controles"); document.getElementById("modal-narr-foto").classList.add("on"); disponerFotoNarr();
 }
 document.getElementById("narr-foto-prev").addEventListener("click", function(e){ e.stopPropagation(); navegarFotoNarrativa(-1); });
 document.getElementById("narr-foto-next").addEventListener("click", function(e){ e.stopPropagation(); navegarFotoNarrativa(1); });
@@ -6364,7 +6400,7 @@ document.getElementById("narr-foto-orig").addEventListener("click", function(e){
 });
 document.getElementById("narr-foto-x").addEventListener("click", function(e){
   e.stopPropagation();
-  document.getElementById("modal-narr-foto").classList.remove("on"); liberarOriginalVisor();
+  cerrarVisorFotos();
 });
 /* v2.56: si el permiso de la carpeta ya está concedido (no se pide ninguno nuevo), se comprueba que el archivo siga existiendo; si no está, la etiqueta lo indica */
 function comprobarOriginalSinPermiso(f, ruta, tag){
@@ -6385,13 +6421,109 @@ document.getElementById("narr-foto-hd").addEventListener("click", function(e){
   if(!ruta) return;
   abrirExploradorEn(ruta);
 });
-document.getElementById("narr-foto-ver-reg").addEventListener("click", function(e){
+document.getElementById("narr-foto-ir-reg").addEventListener("click", function(e){
   e.stopPropagation();
   var f = narrFotosActuales[narrFotoIndiceActual];
   if(!f || !f.regId) return;
-  document.getElementById("modal-narr-foto").classList.remove("on");
-  verRegistroExistente(f.regId);
+  var desde = state.currentView === "consulta" ? state.consultaVolverA : null;
+  cerrarVisorFotos();
+  verRegistroExistente(f.regId, desde);
 });
+/* v2.113: galería con las miniaturas de todas las imágenes del visor, agrupadas por registro, para elegir la que se busca */
+var narrGalObs = null, narrGalCola = [], narrGalActivos = 0, narrGalMini = {};
+function miniaturaDeDataURL(d){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      var k = Math.min(1, 220/Math.max(im.naturalWidth, im.naturalHeight, 1)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.naturalWidth*k)); c.height = Math.max(1, Math.round(im.naturalHeight*k));
+      try{ c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.7)); }catch(e){ res(null); }
+    };
+    im.onerror = function(){ res(null); };
+    im.src = d;
+  });
+}
+function miniaturaDeItem(it){
+  if(narrGalMini[it.fotoId]) return Promise.resolve(narrGalMini[it.fotoId]);
+  var yaEnCache = !!fotoCache[it.fotoId];
+  var pd = it.dataURL ? Promise.resolve(it.dataURL) : leerFotoDB(it.fotoId);
+  return pd.then(function(d){
+    if(!d) return null;
+    return miniaturaDeDataURL(d).then(function(m){
+      if(!yaEnCache && !it.dataURL && !visorActivo) delete fotoCache[it.fotoId];   // la galería no debe llenar la memoria con las fotos completas
+      if(m) narrGalMini[it.fotoId] = m;
+      return m;
+    });
+  }).catch(function(){ return null; });
+}
+function bombearMiniaturasNarr(){
+  while(narrGalActivos < 2 && narrGalCola.length){
+    var t = narrGalCola.shift(); narrGalActivos++;
+    t().then(function(){ narrGalActivos--; bombearMiniaturasNarr(); });
+  }
+}
+function cerrarGaleriaNarr(){
+  var g = document.getElementById("narr-galeria"); if(!g) return;
+  g.style.display = "none"; narrGalCola = [];
+  if(narrGalObs){ try{ narrGalObs.disconnect(); }catch(e){} narrGalObs = null; }
+  document.getElementById("narr-gal-cuerpo").innerHTML = "";
+}
+function cerrarVisorFotos(){
+  cerrarGaleriaNarr();
+  document.getElementById("modal-narr-foto").classList.remove("on", "sin-controles"); liberarOriginalVisor();
+}
+function abrirGaleriaNarr(){
+  var n = narrFotosActuales.length; if(n <= 1) return;
+  var cuerpo = document.getElementById("narr-gal-cuerpo"), g = document.getElementById("narr-galeria");
+  cuerpo.innerHTML = ""; narrGalCola = [];
+  document.getElementById("narr-gal-tit").textContent = "▦ Galería · "+n+" imágenes";
+  g.style.display = "flex";
+  var grupoPrevio = null, conteo = {};
+  narrFotosActuales.forEach(function(it){ var k = it.regId || "_"; conteo[k] = (conteo[k]||0)+1; });
+  if(narrGalObs){ try{ narrGalObs.disconnect(); }catch(e){} narrGalObs = null; }
+  if(window.IntersectionObserver){
+    narrGalObs = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        narrGalObs.unobserve(en.target);
+        var b = en.target, it = narrFotosActuales[parseInt(b.dataset.i, 10)];
+        if(!it) return;
+        narrGalCola.push(function(){ return miniaturaDeItem(it).then(function(m){ if(m && b.isConnected){ var im = b.querySelector("img"); im.src = m; } }); });
+        bombearMiniaturasNarr();
+      });
+    }, {root:cuerpo, rootMargin:"300px"});
+  }
+  narrFotosActuales.forEach(function(it, i){
+    var clave = it.regId || "_";
+    if(clave !== grupoPrevio){
+      grupoPrevio = clave;
+      if(it.titulo){
+        var h = document.createElement("div"); h.className = "narr-gal-grupo";
+        h.innerHTML = escapeHtml(it.titulo)+" <small>· "+conteo[clave]+(conteo[clave]===1 ? " foto" : " fotos")+"</small>";
+        cuerpo.appendChild(h);
+      }
+    }
+    var b = document.createElement("button"); b.type = "button"; b.className = "narr-gal-item"+(i===narrFotoIndiceActual ? " actual" : ""); b.dataset.i = i;
+    b.setAttribute("aria-label", "Foto "+(i+1)+" de "+n+(it.titulo ? ", "+it.titulo : ""));
+    b.innerHTML = '<img alt=""><span class="n">'+(i+1)+'</span>';
+    if(narrGalMini[it.fotoId]) b.querySelector("img").src = narrGalMini[it.fotoId];
+    cuerpo.appendChild(b);
+    if(narrGalObs) narrGalObs.observe(b);
+    else narrGalCola.push(function(){ return miniaturaDeItem(it).then(function(m){ if(m && b.isConnected) b.querySelector("img").src = m; }); });
+  });
+  if(!narrGalObs) bombearMiniaturasNarr();
+  var actual = cuerpo.querySelector(".narr-gal-item.actual");
+  if(actual && actual.scrollIntoView){ try{ actual.scrollIntoView({block:"center"}); }catch(e){ actual.scrollIntoView(); } }
+}
+document.getElementById("narr-foto-galeria").addEventListener("click", function(e){ e.stopPropagation(); abrirGaleriaNarr(); });
+document.getElementById("narr-gal-cerrar").addEventListener("click", function(e){ e.stopPropagation(); cerrarGaleriaNarr(); });
+document.getElementById("narr-gal-cuerpo").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest(".narr-gal-item") : null; if(!b) return;
+  e.stopPropagation();
+  var i = parseInt(b.dataset.i, 10); if(isNaN(i) || !narrFotosActuales[i]) return;
+  narrFotoIndiceActual = i; cerrarGaleriaNarr(); mostrarFotoNarrativaEnIndice();
+});
+function alternarControlesVisor(){ document.getElementById("modal-narr-foto").classList.toggle("sin-controles"); }
 (function(){
   var wrap = document.getElementById("narr-foto-imgwrap");
   var punteros = {}, gesto = null, ultimoToque = 0, inicioX = null, inicioY = null, movio = false;
@@ -6430,7 +6562,8 @@ document.getElementById("narr-foto-ver-reg").addEventListener("click", function(
     } else if(l.length===1 && gesto && gesto.tipo==="uno"){
       var dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
       if(Math.abs(dx)>6 || Math.abs(dy)>6) movio = true;
-      if(narrZoom.s>1.01){ narrZoom.x = gesto.zx + dx; narrZoom.y = gesto.zy + dy; limitarZoomNarr(); aplicarZoomNarr(); }
+      var altaSobrePantalla = narrDim.h > wrap.clientHeight + 1;   // v2.113: imagen más alta que la pantalla: se desplaza aunque no tenga zoom
+      if(narrZoom.s>1.01 || altaSobrePantalla){ narrZoom.x = gesto.zx + dx; narrZoom.y = gesto.zy + dy; limitarZoomNarr(); aplicarZoomNarr(); }
     }
   });
   function soltar(e){
@@ -6444,7 +6577,7 @@ document.getElementById("narr-foto-ver-reg").addEventListener("click", function(
       else if(!movio){   // toque corto: dos toques seguidos alternan entre ajustado y 2,5x
         var ahora = Date.now();
         if(ahora - ultimoToque < 320){ zoomEn({x:e.clientX, y:e.clientY}, narrZoom.s>1.01 ? 1 : 2.5); ultimoToque = 0; }
-        else ultimoToque = ahora;
+        else { ultimoToque = ahora; setTimeout(function(){ if(ultimoToque === ahora){ ultimoToque = 0; alternarControlesVisor(); } }, 330); }   // v2.113: un toque simple oculta o muestra los controles
       }
     }
     if(quedan.length===1) gesto = {tipo:"uno", x:quedan[0].x, y:quedan[0].y, zx:narrZoom.x, zy:narrZoom.y};
@@ -6460,7 +6593,7 @@ document.getElementById("narr-foto-ver-reg").addEventListener("click", function(
   window.__narrZoomDebug = {zoomEn:zoomEn};
 })();
 document.getElementById("modal-narr-foto").addEventListener("click", function(e){
-  if(e.target===this){ this.classList.remove("on"); liberarOriginalVisor(); }
+  if(e.target===this) cerrarVisorFotos();
 });
 /* v2.79: «Bitácora» en Registros abre la bitácora del proyecto activo (o deja elegir si no hay uno activo) */
 function abrirBitacoraDesdeRegistros(){
