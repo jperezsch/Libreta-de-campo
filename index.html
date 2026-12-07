@@ -4446,7 +4446,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-07 · v2.114";
+var APP_BUILD = "2026-12-07 · v2.115";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -5355,6 +5355,7 @@ function iniciarHistorialApp(){
 })();
 function cerrarModalAbierto(m){
   m.click(); // cada ventana cierra con su propia lógica al tocar el fondo
+  if(m.id==="modal-narr-foto") return;   // v2.115: el visor de fotos retrocede por pasos (galería, foto, cierre) y decide por sí mismo
   if(m.classList.contains("on")) m.classList.remove("on");
 }
 window.addEventListener("popstate", function(e){
@@ -6345,14 +6346,14 @@ function abrirFotoNarrativa(listaFotosDelRegistro, indiceInicial, regId){
     g.forEach(function(it, i){ if(idx<0 && it.fotoId===inicio.id) idx = i; });
     if(idx>=0){
       listaFotosDelRegistro.forEach(function(f){ g.forEach(function(it){ if(it.fotoId===f.id && !it.dataURL && f.dataURL) it.dataURL = f.dataURL; }); });
-      narrFotosActuales = g; narrFotoIndiceActual = idx;
+      narrFotosActuales = g; narrFotoIndiceActual = idx; narrDesdeGaleria = false;
       mostrarFotoNarrativaEnIndice();
       document.getElementById("modal-narr-foto").classList.remove("sin-controles"); document.getElementById("modal-narr-foto").classList.add("on"); disponerFotoNarr();
       return;
     }
   }
   narrFotosActuales = listaFotosDelRegistro.map(function(f){ return {regId:null, fotoId:f.id, nombre:f.nombre, comentario:f.comentario, copiaLocal:f.copiaLocal||"", dataURL:f.dataURL, titulo:""}; });
-  narrFotoIndiceActual = indiceInicial;
+  narrFotoIndiceActual = indiceInicial; narrDesdeGaleria = false;
   mostrarFotoNarrativaEnIndice();
   document.getElementById("modal-narr-foto").classList.remove("sin-controles"); document.getElementById("modal-narr-foto").classList.add("on"); disponerFotoNarr();
 }
@@ -6402,9 +6403,16 @@ document.getElementById("narr-foto-orig").addEventListener("click", function(e){
     toast("No se encontró el original en la carpeta: "+ruta, 5000);
   });
 });
+/* v2.115: «Atrás» del visor sigue el camino inverso: con la galería abierta la cierra y vuelve a la foto; con una foto abierta desde la galería vuelve a la galería; en cualquier otro caso cierra el visor */
+function atrasVisorFotos(){
+  var g = document.getElementById("narr-galeria");
+  if(g && g.style.display !== "none"){ cerrarGaleriaNarr(); return; }
+  if(narrDesdeGaleria){ narrDesdeGaleria = false; abrirGaleriaNarr(); return; }
+  cerrarVisorFotos();
+}
 document.getElementById("narr-foto-x").addEventListener("click", function(e){
   e.stopPropagation();
-  cerrarVisorFotos();
+  atrasVisorFotos();
 });
 /* v2.56: si el permiso de la carpeta ya está concedido (no se pide ninguno nuevo), se comprueba que el archivo siga existiendo; si no está, la etiqueta lo indica */
 function comprobarOriginalSinPermiso(f, ruta, tag){
@@ -6435,27 +6443,31 @@ document.getElementById("narr-foto-ir-reg").addEventListener("click", function(e
 });
 /* v2.113: galería con las miniaturas de todas las imágenes del visor, agrupadas por registro, para elegir la que se busca */
 var narrGalObs = null, narrGalCola = [], narrGalActivos = 0, narrGalMini = {};
-function miniaturaDeDataURL(d){
+function miniaturaDeDataURL(d, lado){
+  /* v2.115: el lado menor de la miniatura mide lo que ocupa su celda en píxeles reales de la pantalla (no más que la foto), para que no se vea borrosa */
   return new Promise(function(res){
     var im = new Image();
     im.onload = function(){
-      var k = Math.min(1, 220/Math.max(im.naturalWidth, im.naturalHeight, 1)), c = document.createElement("canvas");
+      var menor = Math.max(1, Math.min(im.naturalWidth, im.naturalHeight)), mayor = Math.max(im.naturalWidth, im.naturalHeight, 1);
+      var k = Math.min(1, lado/menor, 1600/mayor), c = document.createElement("canvas");
       c.width = Math.max(1, Math.round(im.naturalWidth*k)); c.height = Math.max(1, Math.round(im.naturalHeight*k));
-      try{ c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.7)); }catch(e){ res(null); }
+      try{ var cx = c.getContext("2d"); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.85)); }catch(e){ res(null); }
     };
     im.onerror = function(){ res(null); };
     im.src = d;
   });
 }
-function miniaturaDeItem(it){
-  if(narrGalMini[it.fotoId]) return Promise.resolve(narrGalMini[it.fotoId]);
+function miniaturaDeItem(it, lado){
+  lado = lado || 256;
+  var clave = it.fotoId+"@"+lado;
+  if(narrGalMini[clave]) return Promise.resolve(narrGalMini[clave]);
   var yaEnCache = !!fotoCache[it.fotoId];
   var pd = it.dataURL ? Promise.resolve(it.dataURL) : leerFotoDB(it.fotoId);
   return pd.then(function(d){
     if(!d) return null;
-    return miniaturaDeDataURL(d).then(function(m){
+    return miniaturaDeDataURL(d, lado).then(function(m){
       if(!yaEnCache && !it.dataURL && !visorActivo) delete fotoCache[it.fotoId];   // la galería no debe llenar la memoria con las fotos completas
-      if(m) narrGalMini[it.fotoId] = m;
+      if(m){ if(Object.keys(narrGalMini).length > 300) narrGalMini = {}; narrGalMini[clave] = m; }   // tope de memoria para galerías muy grandes
       return m;
     });
   }).catch(function(){ return null; });
@@ -6472,7 +6484,9 @@ function cerrarGaleriaNarr(){
   if(narrGalObs){ try{ narrGalObs.disconnect(); }catch(e){} narrGalObs = null; }
   document.getElementById("narr-gal-cuerpo").innerHTML = "";
 }
+var narrDesdeGaleria = false;   // v2.115: la foto que se está viendo se abrió desde la galería
 function cerrarVisorFotos(){
+  narrDesdeGaleria = false;
   cerrarGaleriaNarr();
   document.getElementById("modal-narr-foto").classList.remove("on", "sin-controles"); liberarOriginalVisor();
 }
@@ -6492,7 +6506,8 @@ function abrirGaleriaNarr(){
         narrGalObs.unobserve(en.target);
         var b = en.target, it = narrFotosActuales[parseInt(b.dataset.i, 10)];
         if(!it) return;
-        narrGalCola.push(function(){ return miniaturaDeItem(it).then(function(m){ if(m && b.isConnected){ var im = b.querySelector("img"); im.src = m; } }); });
+        var ladoB = parseInt(b.parentNode.dataset.lado, 10) || 256;
+        narrGalCola.push(function(){ return miniaturaDeItem(it, ladoB).then(function(m){ if(m && b.isConnected){ var im = b.querySelector("img"); im.src = m; } }); });
         bombearMiniaturasNarr();
       });
     }, {root:cuerpo, rootMargin:"300px"});
@@ -6513,16 +6528,20 @@ function abrirGaleriaNarr(){
       var nGrupo = conteo[clave], cols = Math.min(nGrupo, maxCols);
       rejilla.style.gridTemplateColumns = "repeat("+cols+", minmax(0, 1fr))";
       rejilla.dataset.ar = nGrupo === 1 ? "16/10" : (nGrupo === 2 ? "4/3" : "1");
+      var anchoCel = (window.innerWidth - 8 - 3*(cols-1))/cols, arN = nGrupo === 1 ? 1.6 : (nGrupo === 2 ? 1.333 : 1);
+      var celMax = Math.max(anchoCel, anchoCel/arN), dpr = Math.min(3, window.devicePixelRatio || 1);
+      rejilla.dataset.lado = Math.max(256, Math.min(1280, Math.ceil(celMax*dpr/64)*64));
       sec.appendChild(rejilla); cuerpo.appendChild(sec);
     }
     var b = document.createElement("button"); b.type = "button"; b.className = "narr-gal-item"+(i===narrFotoIndiceActual ? " actual" : ""); b.dataset.i = i;
     b.setAttribute("aria-label", "Foto "+(i+1)+" de "+n+(it.titulo ? ", "+it.titulo : ""));
     b.innerHTML = '<img alt=""><span class="n">'+(i+1)+'</span>';
-    if(narrGalMini[it.fotoId]) b.querySelector("img").src = narrGalMini[it.fotoId];
+    var ladoR = parseInt(rejilla.dataset.lado, 10) || 256;
+    if(narrGalMini[it.fotoId+"@"+ladoR]) b.querySelector("img").src = narrGalMini[it.fotoId+"@"+ladoR];
     b.style.aspectRatio = rejilla.dataset.ar;
     rejilla.appendChild(b);
     if(narrGalObs) narrGalObs.observe(b);
-    else narrGalCola.push(function(){ return miniaturaDeItem(it).then(function(m){ if(m && b.isConnected) b.querySelector("img").src = m; }); });
+    else narrGalCola.push(function(){ return miniaturaDeItem(it, ladoR).then(function(m){ if(m && b.isConnected) b.querySelector("img").src = m; }); });
   });
   if(!narrGalObs) bombearMiniaturasNarr();
   var actual = cuerpo.querySelector(".narr-gal-item.actual");
@@ -6534,7 +6553,7 @@ document.getElementById("narr-gal-cuerpo").addEventListener("click", function(e)
   var b = e.target.closest ? e.target.closest(".narr-gal-item") : null; if(!b) return;
   e.stopPropagation();
   var i = parseInt(b.dataset.i, 10); if(isNaN(i) || !narrFotosActuales[i]) return;
-  narrFotoIndiceActual = i; cerrarGaleriaNarr(); mostrarFotoNarrativaEnIndice();
+  narrFotoIndiceActual = i; cerrarGaleriaNarr(); narrDesdeGaleria = true; mostrarFotoNarrativaEnIndice();
 });
 function alternarControlesVisor(){ document.getElementById("modal-narr-foto").classList.toggle("sin-controles"); }
 (function(){
@@ -6606,7 +6625,7 @@ function alternarControlesVisor(){ document.getElementById("modal-narr-foto").cl
   window.__narrZoomDebug = {zoomEn:zoomEn};
 })();
 document.getElementById("modal-narr-foto").addEventListener("click", function(e){
-  if(e.target===this) cerrarVisorFotos();
+  if(e.target===this) atrasVisorFotos();
 });
 /* v2.79: «Bitácora» en Registros abre la bitácora del proyecto activo (o deja elegir si no hay uno activo) */
 function abrirBitacoraDesdeRegistros(){
