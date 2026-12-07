@@ -506,6 +506,11 @@ html[data-tema="noche"] .navbtn.on .ic{background:var(--verde);}
 /* ---- Modal genérico ---- */
 .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:80; display:none; align-items:flex-end; justify-content:center;}
 .modal-bg.on{display:flex;}
+.modal-bg{overscroll-behavior:contain;}
+.modal{overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+html.modal-abierto, html.modal-abierto body{overflow:hidden;}   /* v2.112: con una ventana abierta el fondo no se desplaza */
+mark{background:#fff0a8; color:inherit; border-radius:3px; padding:0 2px;}
+html[data-tema="noche"] mark{background:#6b5a14; color:#f1ead0;}
 .modal{background:var(--card); width:100%; max-height:90vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:18px 16px 22px; position:relative;}
 .modal h3{margin:0 0 10px; font-size:1.05rem; padding-right:34px;}
 .modal-x{position:absolute; top:12px; right:12px; width:38px; height:38px; border-radius:50%; background:var(--fondo); border:1px solid var(--borde); color:var(--texto-sec); font-size:1.05rem; font-weight:800; display:flex; align-items:center; justify-content:center; z-index:5;}
@@ -1434,7 +1439,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
 
     <div id="seccion-fotos-notas" class="bloque">
       <div class="section-title"><span class="n">📝</span>Observaciones y notas <button type="button" class="ayuda-q" data-ayuda="ayuda-notas-tipos" aria-label="Ayuda: notas narrativas y operativas" aria-expanded="false">?</button></div>
-      <div class="ayuda-txt" id="ayuda-notas-tipos"><p style="margin:0 0 8px;"><b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Nota narrativa</b> (la que se crea por defecto). Es parte integrante de la bitácora: relata el terreno, queda asociada a los registros de su sesión y conserva su lugar en la secuencia del tiempo. Se lee dentro de ese contexto.</p><p style="margin:0;"><b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Nota operativa</b> (se marca con 📌 Operativa). Registra información logística importante porque será útil después, una vez terminado el proyecto: contactos, accesos, alojamiento, permisos. También forma parte de la bitácora y, además, se conserva en Carpetas de viaje con valor propio, sin depender del proyecto ni de la sesión donde nació. Puede ser libre, sin sesión ni proyecto asociados.</p></div>
+      <div class="ayuda-txt" id="ayuda-notas-tipos"><p style="margin:0 0 8px;"><b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Nota narrativa</b> (la que se crea por defecto). Es parte integrante de la bitácora: relata el terreno, queda asociada a los registros de su sesión y conserva su lugar en la secuencia del tiempo. Se lee dentro de ese contexto.</p><p style="margin:0;"><b style="display:inline; font-size:inherit; text-transform:none; letter-spacing:0; margin:0;">Nota operativa</b> (se marca con 📌 Operativa). Registra información logística importante porque será útil después, una vez terminado el proyecto: contactos, accesos, alojamiento, permisos. También forma parte de la bitácora y, además, se conserva en Carpetas de viaje con valor propio, sin depender del proyecto ni de la sesión donde nació. Puede ser libre, sin sesión ni proyecto asociados; en ese caso (nota suelta) es siempre operativa, porque la narrativa debe ir dentro de una sesión o de un proyecto para conservar su secuencia en el tiempo.</p></div>
 
     
     <div class="field" id="campo-nota-titulo" style="display:none;">
@@ -1452,6 +1457,9 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
       <div class="notas-toolbar">
         <button type="button" id="btn-notas-bold" title="Negrita"><b>N</b></button>
         <button type="button" id="btn-notas-italic" title="Cursiva"><i>C</i></button>
+        <button type="button" id="btn-notas-subr" title="Subrayado"><u>S</u></button>
+        <button type="button" id="btn-notas-tach" title="Tachado"><s>T</s></button>
+        <button type="button" id="btn-notas-resalt" title="Resaltado"><mark>R</mark></button>
         <button type="button" id="btn-notas-lista" title="Lista de items">☰ Lista</button>
         <button type="button" id="btn-notas-foto" title="Citar una foto de este registro en el texto">📷 Foto</button>
       </div>
@@ -1522,7 +1530,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
       <button type="button" class="mini-btn" id="btn-carp-volver">← Volver</button>
     </div>
-    <div class="campo-ayuda carp-intro">Recopilación de la información contenida en las notas operativas registradas, que convendrá tener a mano durante futuros proyectos.</div>
+    <div class="campo-ayuda carp-intro">Recopila información de las notas operativas que han sido registradas, para tenerlas organizadas por tipo y disponibles en todo momento.</div>
     <input type="search" id="carp-buscar" class="bit-buscar" placeholder="🔍 Buscar en las carpetas…" spellcheck="false" autocomplete="off">
     <div style="display:flex; gap:6px; align-items:center; margin:8px 0;"><label for="carp-region" class="campo-ayuda" style="margin:0; white-space:nowrap; min-width:4.6em;">Región</label>
       <select id="carp-region" style="flex:1; min-width:0;"></select>
@@ -1716,6 +1724,7 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <h3 id="nv-cabecera">📝 Nota del proyecto</h3>
     <div class="field"><label>Título (opcional)</label><input type="text" id="nv-titulo" spellcheck="true" placeholder="Un título breve"></div>
     <div class="switch-row"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar: narrativa, parte de la bitácora en su lugar de la secuencia. Marcada: operativa, que además se conserva en Carpetas de viaje.</span></div><input type="checkbox" id="nv-operativa"></div>
+    <span class="campo-ayuda" id="nv-op-aviso" style="display:none; margin:-4px 0 8px;">🔒 Una nota suelta (sin proyecto) es siempre operativa. La nota narrativa va dentro de una sesión o de un proyecto, porque debe conservar su lugar en el tiempo y su asociación con los registros.</span>
     <div class="field" id="nv-carpeta-wrap" style="display:none; margin-top:8px;"><label>Carpeta de viaje</label><select id="nv-carpeta"></select></div>
     <div class="field" style="margin-top:8px;"><label>Proyecto</label><select id="nv-proyecto"></select><span class="campo-ayuda">Opcional. Sin proyecto, la nota queda suelta y se ve en Carpetas de viaje (si es operativa).</span></div>
     <div class="field"><label>Región (opcional)</label><select id="nv-region"></select></div>
@@ -1723,9 +1732,17 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <span class="campo-ayuda" id="nv-zona-previa" style="display:none; margin-bottom:8px;"></span>
     <div class="field" style="margin-top:10px;">
       <label>Texto</label>
+      <div class="notas-toolbar" id="nv-fmt">
+        <button type="button" data-fmt="**" title="Negrita"><b>N</b></button>
+        <button type="button" data-fmt="*" title="Cursiva"><i>C</i></button>
+        <button type="button" data-fmt="__" title="Subrayado"><u>S</u></button>
+        <button type="button" data-fmt="~~" title="Tachado"><s>T</s></button>
+        <button type="button" data-fmt="==" title="Resaltado"><mark>R</mark></button>
+        <button type="button" data-lista="1" title="Lista de items">☰ Lista</button>
+      </div>
       <div class="notas-toolbar"><button type="button" id="nv-btn-camara">📷 Tomar foto</button><button type="button" id="nv-btn-foto">🖼 De la galería</button><button type="button" id="nv-btn-punto">📍 Insertar punto</button></div>
       <textarea id="nv-texto" spellcheck="true" style="min-height:150px;" placeholder="Relato, observaciones, hechos del día..."></textarea>
-      <span class="campo-ayuda">«📷 Tomar foto» abre la cámara del teléfono y la foto se inserta al instante; «🖼 De la galería» permite elegir fotos ya guardadas. La foto queda citada en el texto como [📷1]; al tocar la cita se abre la foto. «📍 Insertar punto» te lleva al mapa para tocar un lugar; el punto queda en el texto, donde estaba el cursor, con sus coordenadas, y al tocarlo se abre en el mapa.</span>
+      <span class="campo-ayuda">Selecciona un fragmento y toca N (negrita), C (cursiva), S (subrayado), T (tachado) o R (resaltado); tocar de nuevo quita el formato. «☰ Lista» agrega una viñeta. «📷 Tomar foto» abre la cámara del teléfono y la foto se inserta al instante; «🖼 De la galería» permite elegir fotos ya guardadas. La foto queda citada en el texto como [📷1]; al tocar la cita se abre la foto. «📍 Insertar punto» te lleva al mapa para tocar un lugar; el punto queda en el texto, donde estaba el cursor, con sus coordenadas, y al tocarlo se abre en el mapa.</span>
     </div>
     <div class="nv-fotos" id="nv-fotos"></div>
     <input type="file" id="nv-input-foto" accept="image/*" multiple style="display:none;">
@@ -4391,7 +4408,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-06 · v2.111";
+var APP_BUILD = "2026-12-07 · v2.112";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -4678,8 +4695,15 @@ function textoAltitud(v){
 }
 function formatearInlineNotas(textoEscapado){
   var t = textoEscapado.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  t = t.replace(/__(.+?)__/g, "<u>$1</u>");        /* v2.112: subrayado */
+  t = t.replace(/~~(.+?)~~/g, "<s>$1</s>");        /* v2.112: tachado */
+  t = t.replace(/==(.+?)==/g, "<mark>$1</mark>");  /* v2.112: resaltado */
   t = t.replace(/\*(.+?)\*/g, "<i>$1</i>");
   return t;
+}
+/* v2.112: quita las marcas de formato para los textos cortos (títulos y vistas previas) */
+function quitarMarcasFormato(t){
+  return String(t||"").replace(/\*\*(.+?)\*\*/g,"$1").replace(/__(.+?)__/g,"$1").replace(/~~(.+?)~~/g,"$1").replace(/==(.+?)==/g,"$1").replace(/\*(.+?)\*/g,"$1").replace(/^\s*-\s+/gm,"");
 }
 function formatearNotasHtml(textoOriginal, ctx){
   if(!textoOriginal) return "";
@@ -5283,6 +5307,14 @@ function iniciarHistorialApp(){
   try{ history.replaceState({lcBase:true}, ""); }catch(e){ return; }
   EVENTOS_ARMADO_HISTORIAL.forEach(function(ev){ document.addEventListener(ev, armarHistorialApp, true); });
 }
+/* v2.112: mientras hay una ventana abierta, el fondo no se desplaza (html.modal-abierto) */
+(function(){
+  function sync(){ document.documentElement.classList.toggle("modal-abierto", !!document.querySelector(".modal-bg.on")); }
+  try{
+    new MutationObserver(sync).observe(document.body, {subtree:true, attributes:true, attributeFilter:["class"]});
+  }catch(e){}
+  sync();
+})();
 function cerrarModalAbierto(m){
   m.click(); // cada ventana cierra con su propia lógica al tocar el fondo
   if(m.classList.contains("on")) m.classList.remove("on");
@@ -5985,7 +6017,7 @@ function verRegistroEnMapa(id){
   var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
   if(isNaN(lat) || isNaN(lon)){ toast("Este registro no tiene coordenadas para mostrar en el mapa", 3500); return; }
   if(!(window.MapaPro && MapaPro.verPunto) || !mapaPestanaVisible()){ toast("El mapa no está disponible: actívalo en Config o asocia un mapa a la sesión", 4200); return; }
-  MapaPro.verPunto({id:r.id, lat:lat, lon:lon, sesionId:r.sesionId, volverA:null});
+  irAlPuntoEnMapa(lat, lon, {id:r.id, sesionId:r.sesionId});
 }
 function renderListaTarjetas(lista, justSavedId){
   var cont = document.getElementById("lista-registros");
@@ -7033,6 +7065,15 @@ function llenarSelectProyectoNota(sel, valor){
 }
 function actualizarCarpetaNotaViaje(){ document.getElementById("nv-carpeta-wrap").style.display = document.getElementById("nv-operativa").checked ? "" : "none"; }
 document.getElementById("nv-operativa").addEventListener("change", actualizarCarpetaNotaViaje);
+/* v2.112: sin proyecto la nota es suelta y no puede ser narrativa: «Operativa» queda marcada y bloqueada */
+function actualizarBloqueoOperativaNV(){
+  var suelta = !document.getElementById("nv-proyecto").value, chk = document.getElementById("nv-operativa");
+  if(suelta) chk.checked = true;
+  chk.disabled = suelta;
+  document.getElementById("nv-op-aviso").style.display = suelta ? "" : "none";
+  actualizarCarpetaNotaViaje();
+}
+document.getElementById("nv-proyecto").addEventListener("change", actualizarBloqueoOperativaNV);
 function abrirNotaViaje(viajeId, notaId, opts){
   if(bloqueadoPorVisor()) return;
   opts = opts || {};
@@ -7055,7 +7096,7 @@ function abrirNotaViaje(viajeId, notaId, opts){
   var zp = document.getElementById("nv-zona-previa"), nz = notaViajeEdit.nota;
   zp.style.display = (nz.zona && !nz.region) ? "" : "none";
   zp.textContent = (nz.zona && !nz.region) ? "Zona anotada antes: «"+nz.zona+"». Elige la región y la provincia para clasificarla." : "";
-  actualizarCarpetaNotaViaje();
+  actualizarBloqueoOperativaNV();
   document.getElementById("nv-borrar").style.display = n ? "block" : "none";
   renderFotosNotaViaje();
   document.getElementById("modal-nota-viaje").classList.add("on");
@@ -7169,9 +7210,9 @@ document.getElementById("nv-guardar").addEventListener("click", function(){
   var n = e.nota;
   n.titulo = document.getElementById("nv-titulo").value.trim();
   n.texto = document.getElementById("nv-texto").value.replace(/\s+$/,"");
-  n.operativa = document.getElementById("nv-operativa").checked;
-  var cs = document.getElementById("nv-carpeta").value; n.carpetaId = (n.operativa && cs && cs!=="__nueva__") ? cs : "";
   n.viajeId = document.getElementById("nv-proyecto").value || null;
+  n.operativa = document.getElementById("nv-operativa").checked || !n.viajeId;   /* v2.112: la nota suelta siempre es operativa */
+  var cs = document.getElementById("nv-carpeta").value; n.carpetaId = (n.operativa && cs && cs!=="__nueva__") ? cs : "";
   n.region = document.getElementById("nv-region").value; n.provincia = n.region ? document.getElementById("nv-provincia").value : "";
   if(!n.titulo && !n.texto && !(n.fotos||[]).length){ toast("Escribe algo o agrega una foto"); return; }
   /* v2.107: si el almacenamiento está lleno la nota NO se guardó: se avisa (lo hace setLS), se deja la nota abierta para no perder el texto y no se dice «guardada» */
@@ -7217,12 +7258,51 @@ document.addEventListener("click", function(e){
   abrirFotoNarrativa(fotos.map(function(f){ return {id:f.id, nombre:f.nombre, comentario:f.comentario, copiaLocal:f.copiaLocal}; }), n-1, null);
 }, true);
 /* v2.93: puntos geográficos citados en las notas como [📍lat, lon]; al tocarlos se abren en el mapa (o en OpenStreetMap si el módulo de mapa está apagado) */
+/* v2.112: regla general de retorno. Al salir al mapa desde cualquier lugar (enlace de coordenada en una nota, «Ver en el mapa» de un registro…)
+   se guarda el punto de origen (vista, posición de desplazamiento, ventana abierta y su posición) y el botón «↩ Volver…» del mapa lo restaura. */
+function capturarOrigen(){
+  var o = {view:state.currentView, scroll:(window.pageYOffset || document.documentElement.scrollTop || 0), consultaId:state.consultaId, consultaVolverA:state.consultaVolverA, bitacoraViajeId:state.bitacoraViajeId, carpetasVolverA:state.carpetasVolverA};
+  var m = document.querySelector(".modal-bg.on");
+  if(m){ o.modal = m.id; var mm = m.querySelector(".modal"); o.modalScroll = mm ? mm.scrollTop : 0; if(m.id==="modal-nota-consulta") o.notaId = notaConsultaId; }
+  if(o.view==="lista") o.colapsadas = Array.from(listaSesionesColapsadas);
+  return o;
+}
+function etiquetaVolverOrigen(o){
+  if(o.modal==="modal-nota-consulta" && o.notaId) return "↩ Volver a la nota";
+  return {consulta:"↩ Volver al registro", bitacora:"↩ Volver a la bitácora", carpetas:"↩ Volver a Carpetas de viaje", lista:"↩ Volver a Registros", exportar:"↩ Volver a Exportar"}[o.view] || "↩ Volver";
+}
+function restaurarOrigen(o){
+  if(!o) return;
+  var enMapa = state.currentView==="mapa";
+  if(o.view==="consulta"){
+    if(!state.registros.some(function(r){ return r.id===o.consultaId; })) o = Object.assign({}, o, {view:"lista"});
+    else { state.consultaId = o.consultaId; state.consultaVolverA = o.consultaVolverA; }
+  }
+  if(o.bitacoraViajeId) state.bitacoraViajeId = o.bitacoraViajeId;
+  if(o.carpetasVolverA) state.carpetasVolverA = o.carpetasVolverA;
+  irA(o.view);
+  if(o.view==="lista" && o.colapsadas){ listaSesionesColapsadas.clear(); o.colapsadas.forEach(function(k){ listaSesionesColapsadas.add(k); }); renderLista(); }
+  if(o.modal==="modal-nota-consulta" && o.notaId && state.notasViaje.some(function(n){ return n.id===o.notaId; })) abrirNotaConsulta(o.notaId);
+  var ir = function(){
+    try{ window.scrollTo(0, o.scroll||0); }catch(e){}
+    var mm = o.modal ? document.querySelector("#"+o.modal+" .modal") : null; if(mm) mm.scrollTop = o.modalScroll||0;
+  };
+  ir(); setTimeout(ir, 60); setTimeout(ir, 300);
+}
+/* abre el mapa en un punto y deja el regreso listo; extra puede traer id y sesionId del registro (para resaltarlo) */
+function irAlPuntoEnMapa(lat, lon, extra){
+  var o = capturarOrigen(), m = document.querySelector(".modal-bg.on");
+  if(m) m.classList.remove("on");   /* la ventana (p. ej. la nota) se reabre al volver */
+  var reg = {lat:lat, lon:lon, volver:function(){ restaurarOrigen(o); }, etiqueta:etiquetaVolverOrigen(o)};
+  if(extra){ if(extra.id) reg.id = extra.id; if(extra.sesionId) reg.sesionId = extra.sesionId; }
+  MapaPro.verPunto(reg);
+}
 document.addEventListener("click", function(e){
   var c = e.target.closest ? e.target.closest(".cita-punto") : null;
   if(!c) return;
   e.stopPropagation();
   var lat = parseFloat(c.dataset.lat), lon = parseFloat(c.dataset.lon);
-  if(window.MapaPro && MapaPro.verPunto && mapaCfg().activo){ MapaPro.verPunto({lat:lat, lon:lon}); return; }
+  if(window.MapaPro && MapaPro.verPunto && mapaCfg().activo){ irAlPuntoEnMapa(lat, lon); return; }
   window.open("https://www.openstreetmap.org/?mlat="+lat+"&mlon="+lon+"#map=17/"+lat+"/"+lon, "_blank");
 }, true);
 function claseNota(r){ return (r && r.tipo==="nota") ? (r.notaSubtipo==="operativo" ? " nota-op" : " nota-nar") : ""; }
@@ -7489,7 +7569,7 @@ function fusionarCarpetas(importadas, locales, notasNuevas, registrosNuevos){
   (registrosNuevos||[]).forEach(function(r){ if(r && r.notaCarpetaId && mapa[r.notaCarpetaId]) r.notaCarpetaId = mapa[r.notaCarpetaId]; });
   return lista;
 }
-function textoLimpioNota(t){ return String(t||"").replace(/\[📷\d+\]/g, "").replace(/[ \t]+\n/g, "\n").trim(); }
+function textoLimpioNota(t){ return quitarMarcasFormato(String(t||"").replace(/\[📷\d+\]/g, "")).replace(/[ \t]+\n/g, "\n").trim(); }
 function resumenTituloNota(txt){ var t = textoLimpioNota(txt).replace(/\s+/g, " "); return t.length>48 ? t.slice(0,48)+"…" : t; }
 /* Orden de las carpetas (v2.108 alfabético; v2.109: «Otros» siempre al final, «Más usadas primero» y «Por temas»).
    El alfabético no distingue mayúsculas ni tildes y ordena los números como números. El orden guardado de state.carpetasViaje no cambia. */
@@ -9324,7 +9404,7 @@ function renderConsulta(id){
   });
   var btnMapa = cont.querySelector(".cons-ubic-mapa");
   if(btnMapa) btnMapa.addEventListener("click", function(){
-    if(window.MapaPro && MapaPro.verPunto) MapaPro.verPunto({id:r.id, lat:parseFloat(r.lat), lon:parseFloat(r.lon), sesionId:r.sesionId, volverA:state.consultaVolverA});
+    if(window.MapaPro && MapaPro.verPunto) irAlPuntoEnMapa(parseFloat(r.lat), parseFloat(r.lon), {id:r.id, sesionId:r.sesionId});
     else toast("El mapa todavía se está cargando. Intenta de nuevo en unos segundos.");
   });
   cont.style.borderLeftColor = colorSesion(r.sesionId);
@@ -9827,34 +9907,54 @@ document.getElementById("btn-obs-inicio-principal").addEventListener("click", fu
 document.getElementById("btn-obs-termino-principal").addEventListener("click", terminarObservacion);
 /* ---------------- Medición: estructuras (cada una con sus propias variables/unidades) + individuos con sub-código ---------------- */
 document.getElementById("f-especie-medida").addEventListener("input", sincronizarDraftDesdeFormulario);
-function envolverSeleccionNotas(prefijo, sufijo){
-  var ta = document.getElementById("f-notas");
-  var start = ta.selectionStart, end = ta.selectionEnd;
-  var val = ta.value;
-  var seleccionado = val.slice(start, end);
-  var textoInsertado = seleccionado || "texto";
-  ta.value = val.slice(0,start) + prefijo + textoInsertado + sufijo + val.slice(end);
-  var nuevoStart = start + prefijo.length;
-  var nuevoEnd = nuevoStart + textoInsertado.length;
-  ta.focus();
-  ta.setSelectionRange(nuevoStart, nuevoEnd);
-  sincronizarDraftDesdeFormulario();
+/* v2.112: formato de texto para cualquier cuadro de notas. Con texto seleccionado lo envuelve en la marca (**negrita**, *cursiva*, __subrayado__, ~~tachado~~, ==resaltado==);
+   si ya estaba envuelto, quita la marca. Sin selección inserta la marca con un «texto» de ejemplo seleccionado. */
+function aplicarFormatoTexto(ta, marca){
+  var start = ta.selectionStart, end = ta.selectionEnd, val = ta.value, m = marca.length;
+  if(start==null){ start = end = val.length; }
+  var sel = val.slice(start, end);
+  var rodeado = start>=m && val.slice(start-m, start)===marca && val.slice(end, end+m)===marca;
+  var propio = sel.length>=2*m && sel.slice(0,m)===marca && sel.slice(-m)===marca;
+  var nuevoStart, nuevoEnd;
+  if(rodeado){
+    ta.value = val.slice(0,start-m) + sel + val.slice(end+m);
+    nuevoStart = start-m; nuevoEnd = nuevoStart + sel.length;
+  } else if(propio){
+    var interior = sel.slice(m, sel.length-m);
+    ta.value = val.slice(0,start) + interior + val.slice(end);
+    nuevoStart = start; nuevoEnd = start + interior.length;
+  } else {
+    var ins = sel || "texto";
+    ta.value = val.slice(0,start) + marca + ins + marca + val.slice(end);
+    nuevoStart = start + m; nuevoEnd = nuevoStart + ins.length;
+  }
+  try{ ta.focus(); ta.setSelectionRange(nuevoStart, nuevoEnd); }catch(e){}
+  ta.dispatchEvent(new Event("input", {bubbles:true}));
 }
-document.getElementById("btn-notas-bold").addEventListener("click", function(){ envolverSeleccionNotas("**","**"); });
-document.getElementById("btn-notas-italic").addEventListener("click", function(){ envolverSeleccionNotas("*","*"); });
-document.getElementById("btn-notas-lista").addEventListener("click", function(){
-  var ta = document.getElementById("f-notas");
-  var start = ta.selectionStart;
-  var val = ta.value;
+function insertarViñetaLista(ta){
+  var start = ta.selectionStart==null ? ta.value.length : ta.selectionStart, val = ta.value;
   var antes = val.slice(0,start);
-  var necesitaSalto = antes.length>0 && antes.slice(-1)!=="\n";
-  var insercion = (necesitaSalto?"\n":"") + "- ";
+  var insercion = (antes.length>0 && antes.slice(-1)!=="\n" ? "\n" : "") + "- ";
   ta.value = antes + insercion + val.slice(start);
   var nuevaPos = start + insercion.length;
-  ta.focus();
-  ta.setSelectionRange(nuevaPos, nuevaPos);
-  sincronizarDraftDesdeFormulario();
+  try{ ta.focus(); ta.setSelectionRange(nuevaPos, nuevaPos); }catch(e){}
+  ta.dispatchEvent(new Event("input", {bubbles:true}));
+}
+function envolverSeleccionNotas(prefijo, sufijo){ aplicarFormatoTexto(document.getElementById("f-notas"), prefijo); }
+document.getElementById("btn-notas-bold").addEventListener("click", function(){ envolverSeleccionNotas("**","**"); });
+document.getElementById("btn-notas-italic").addEventListener("click", function(){ envolverSeleccionNotas("*","*"); });
+document.getElementById("btn-notas-subr").addEventListener("click", function(){ aplicarFormatoTexto(document.getElementById("f-notas"), "__"); });
+document.getElementById("btn-notas-tach").addEventListener("click", function(){ aplicarFormatoTexto(document.getElementById("f-notas"), "~~"); });
+document.getElementById("btn-notas-resalt").addEventListener("click", function(){ aplicarFormatoTexto(document.getElementById("f-notas"), "=="); });
+document.getElementById("btn-notas-lista").addEventListener("click", function(){ insertarViñetaLista(document.getElementById("f-notas")); });
+document.getElementById("nv-fmt").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button") : null; if(!b) return;
+  var ta = document.getElementById("nv-texto");
+  if(b.dataset.lista) insertarViñetaLista(ta); else if(b.dataset.fmt) aplicarFormatoTexto(ta, b.dataset.fmt);
 });
+/* los botones no deben quitar la selección del cuadro de texto al tocarlos */
+["nv-fmt"].forEach(function(id){ document.getElementById(id).addEventListener("mousedown", function(e){ e.preventDefault(); }); });
+(function(){ var tb = document.getElementById("btn-notas-bold"); if(tb && tb.parentNode) tb.parentNode.addEventListener("mousedown", function(e){ if(e.target.closest && e.target.closest("button")) e.preventDefault(); }); })();
 function actualizarBotonesNotaSubtipo(){
   var d = state.draft; if(!d) return;
   document.getElementById("f-nota-operativa").checked = (d.notaSubtipo==="operativo");
