@@ -1443,6 +1443,10 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     </div>
     <div class="switch-row" id="nota-subtipo-wrap" style="display:none; margin-bottom:12px;"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar: narrativa, parte de la bitácora en su lugar de la secuencia. Marcada: operativa, que además se conserva en Carpetas de viaje.</span></div><input type="checkbox" id="f-nota-operativa"></div>
     <div class="field" id="nota-carpeta-wrap" style="display:none;"><label>Carpeta de viaje</label><select id="f-nota-carpeta"></select><span class="campo-ayuda">Opcional: agrupa esta nota operativa en Carpetas de viaje.</span></div>
+    <div id="nota-zona-wrap" style="display:none;">
+      <div class="field"><label>Región</label><select id="f-nota-region"></select><span class="campo-ayuda">Opcional: sirve para filtrar esta nota operativa en Carpetas de viaje.</span></div>
+      <div class="field" id="f-nota-prov-wrap" style="display:none;"><label>Provincia</label><select id="f-nota-provincia"></select></div>
+    </div>
     <div class="switch-row" id="nota-codigo-wrap" style="display:none; margin-bottom:12px;"><div>Asignar código a esta nota</div><input type="checkbox" id="f-nota-con-codigo"></div>
     <div class="field">
       <div class="notas-toolbar">
@@ -1520,8 +1524,11 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     </div>
     <div class="campo-ayuda carp-intro">Recopilación de la información contenida en las notas operativas registradas, que convendrá tener a mano durante futuros proyectos.</div>
     <input type="search" id="carp-buscar" class="bit-buscar" placeholder="🔍 Buscar en las carpetas…" spellcheck="false" autocomplete="off">
-    <div style="display:flex; gap:6px; align-items:center; margin:8px 0;"><label for="carp-zona" class="campo-ayuda" style="margin:0; white-space:nowrap;">Filtrar</label>
-      <select id="carp-zona" style="flex:1; min-width:0;"></select>
+    <div style="display:flex; gap:6px; align-items:center; margin:8px 0;"><label for="carp-region" class="campo-ayuda" style="margin:0; white-space:nowrap; min-width:4.6em;">Región</label>
+      <select id="carp-region" style="flex:1; min-width:0;"></select>
+    </div>
+    <div id="carp-prov-fila" style="display:none; gap:6px; align-items:center; margin:0 0 8px;"><label for="carp-prov" class="campo-ayuda" style="margin:0; white-space:nowrap; min-width:4.6em;">Provincia</label>
+      <select id="carp-prov" style="flex:1; min-width:0;"></select>
     </div>
     <div style="display:flex; gap:6px; align-items:center; margin:0 0 8px;"><label for="carp-modo" class="campo-ayuda" style="margin:0; white-space:nowrap;">Ordenar carpetas</label>
       <select id="carp-modo" style="flex:1; min-width:0;">
@@ -1711,7 +1718,9 @@ details.bit-dia>summary.bit-dia-cab span:first-child{flex:1;}
     <div class="switch-row"><div>📌 Operativa<span class="campo-ayuda" style="display:block;">Sin marcar: narrativa, parte de la bitácora en su lugar de la secuencia. Marcada: operativa, que además se conserva en Carpetas de viaje.</span></div><input type="checkbox" id="nv-operativa"></div>
     <div class="field" id="nv-carpeta-wrap" style="display:none; margin-top:8px;"><label>Carpeta de viaje</label><select id="nv-carpeta"></select></div>
     <div class="field" style="margin-top:8px;"><label>Proyecto</label><select id="nv-proyecto"></select><span class="campo-ayuda">Opcional. Sin proyecto, la nota queda suelta y se ve en Carpetas de viaje (si es operativa).</span></div>
-    <div class="field"><label>Zona (opcional)</label><input type="text" id="nv-zona" list="dl-nv-zona" spellcheck="false" placeholder="Ej.: Rucamanque, Temuco"><datalist id="dl-nv-zona"></datalist></div>
+    <div class="field"><label>Región (opcional)</label><select id="nv-region"></select></div>
+    <div class="field" id="nv-prov-wrap" style="display:none;"><label>Provincia (opcional)</label><select id="nv-provincia"></select></div>
+    <span class="campo-ayuda" id="nv-zona-previa" style="display:none; margin-bottom:8px;"></span>
     <div class="field" style="margin-top:10px;">
       <label>Texto</label>
       <div class="notas-toolbar"><button type="button" id="nv-btn-camara">📷 Tomar foto</button><button type="button" id="nv-btn-foto">🖼 De la galería</button><button type="button" id="nv-btn-punto">📍 Insertar punto</button></div>
@@ -4382,7 +4391,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 "use strict";
-var APP_BUILD = "2026-12-06 · v2.110";
+var APP_BUILD = "2026-12-06 · v2.111";
 (function(){
 
 var LSK = {sesiones:"libretacampo_sesiones_lista_v1", act:"libretacampo_sesionActiva_v1", sesBorr:"libretacampo_sesion_borrador_v1", sesOld:"libretacampo_sesiones_v1", reg:"libretacampo_registros_v1", cfg:"libretacampo_config_v1", fab:"libretacampo_fabpos_v1", draft:"libretacampo_draft_v1", hist:"libretacampo_historial_v1", rec:"libretacampo_recorridos_v1", viajes:"libretacampo_viajes_v1", notasViaje:"libretacampo_notasviaje_v1", viajeAct:"libretacampo_viajeActivo_v1"};
@@ -7033,7 +7042,7 @@ function abrirNotaViaje(viajeId, notaId, opts){
   var ahora = new Date();
   notaViajeEdit = {
     viajeId:viajeId, esNueva:!n, fotosNuevas:[], fotosQuitadas:[],
-    nota: n ? JSON.parse(JSON.stringify(n)) : {id:"nv"+uid(), viajeId:v ? v.id : null, creado:ahora.toISOString(), fecha:fechaLocalISO(ahora), hora:horaLocalHM(ahora), titulo:"", texto:"", operativa:!!opts.operativa, carpetaId:opts.carpetaId||"", zona:"", fotos:[]}
+    nota: n ? JSON.parse(JSON.stringify(n)) : {id:"nv"+uid(), viajeId:v ? v.id : null, creado:ahora.toISOString(), fecha:fechaLocalISO(ahora), hora:horaLocalHM(ahora), titulo:"", texto:"", operativa:!!opts.operativa, carpetaId:opts.carpetaId||"", zona:"", region:"", provincia:"", fotos:[]}
   };
   var vv = viajePorId(notaViajeEdit.nota.viajeId);
   document.getElementById("nv-cabecera").textContent = vv ? "📝 Nota de "+vv.nombre : "📝 Nota suelta";
@@ -7042,8 +7051,10 @@ function abrirNotaViaje(viajeId, notaId, opts){
   document.getElementById("nv-operativa").checked = !!notaViajeEdit.nota.operativa;
   llenarSelectCarpetas(document.getElementById("nv-carpeta"), notaViajeEdit.nota.carpetaId || "");
   llenarSelectProyectoNota(document.getElementById("nv-proyecto"), notaViajeEdit.nota.viajeId || "");
-  document.getElementById("nv-zona").value = notaViajeEdit.nota.zona || "";
-  document.getElementById("dl-nv-zona").innerHTML = zonasConocidas().map(function(z){ return '<option value="'+escapeHtml(z)+'">'; }).join("");
+  montarZona(document.getElementById("nv-region"), document.getElementById("nv-provincia"), document.getElementById("nv-prov-wrap"), notaViajeEdit.nota.region || "", notaViajeEdit.nota.provincia || "");
+  var zp = document.getElementById("nv-zona-previa"), nz = notaViajeEdit.nota;
+  zp.style.display = (nz.zona && !nz.region) ? "" : "none";
+  zp.textContent = (nz.zona && !nz.region) ? "Zona anotada antes: «"+nz.zona+"». Elige la región y la provincia para clasificarla." : "";
   actualizarCarpetaNotaViaje();
   document.getElementById("nv-borrar").style.display = n ? "block" : "none";
   renderFotosNotaViaje();
@@ -7152,6 +7163,7 @@ function cerrarNotaViaje(descartar){
 }
 document.getElementById("nv-x").addEventListener("click", function(){ cerrarNotaViaje(true); });
 document.getElementById("modal-nota-viaje").addEventListener("click", function(e){ if(e.target===this) cerrarNotaViaje(true); });
+enlazarZona(document.getElementById("nv-region"), document.getElementById("nv-provincia"), document.getElementById("nv-prov-wrap"), function(){});
 document.getElementById("nv-guardar").addEventListener("click", function(){
   var e = notaViajeEdit; if(!e) return;
   var n = e.nota;
@@ -7160,7 +7172,7 @@ document.getElementById("nv-guardar").addEventListener("click", function(){
   n.operativa = document.getElementById("nv-operativa").checked;
   var cs = document.getElementById("nv-carpeta").value; n.carpetaId = (n.operativa && cs && cs!=="__nueva__") ? cs : "";
   n.viajeId = document.getElementById("nv-proyecto").value || null;
-  n.zona = document.getElementById("nv-zona").value.trim();
+  n.region = document.getElementById("nv-region").value; n.provincia = n.region ? document.getElementById("nv-provincia").value : "";
   if(!n.titulo && !n.texto && !(n.fotos||[]).length){ toast("Escribe algo o agrega una foto"); return; }
   /* v2.107: si el almacenamiento está lleno la nota NO se guardó: se avisa (lo hace setLS), se deja la nota abierta para no perder el texto y no se dice «guardada» */
   var previaNotas = state.notasViaje;
@@ -7361,6 +7373,52 @@ document.getElementById("btn-bit-exportar").addEventListener("click", function()
 /* ================= v2.106 · Carpetas de viaje: vista de las notas operativas =================
    Una carpeta es solo una etiqueta (campo carpetaId de la nota). Las notas siguen en su lugar: notas de proyecto o sueltas
    (state.notasViaje) y notas de sesión (registros tipo «nota»). Esta pantalla las reúne, ordena y permite mover. */
+/* v2.111: región y provincia de Chile (división político-administrativa vigente: 16 regiones y 56 provincias), de norte a sur; las provincias van en orden alfabético.
+   Las notas guardan los nombres (region, provincia; en los registros notaRegion, notaProvincia). «Fuera de Chile» no tiene provincias. */
+var REGIONES_CL = [
+  {n:"Arica y Parinacota", p:["Arica","Parinacota"]},
+  {n:"Tarapacá", p:["Iquique","Tamarugal"]},
+  {n:"Antofagasta", p:["Antofagasta","El Loa","Tocopilla"]},
+  {n:"Atacama", p:["Chañaral","Copiapó","Huasco"]},
+  {n:"Coquimbo", p:["Choapa","Elqui","Limarí"]},
+  {n:"Valparaíso", p:["Isla de Pascua","Los Andes","Marga Marga","Petorca","Quillota","San Antonio","San Felipe de Aconcagua","Valparaíso"]},
+  {n:"Metropolitana de Santiago", p:["Chacabuco","Cordillera","Maipo","Melipilla","Santiago","Talagante"]},
+  {n:"O'Higgins", p:["Cachapoal","Cardenal Caro","Colchagua"]},
+  {n:"Maule", p:["Cauquenes","Curicó","Linares","Talca"]},
+  {n:"Ñuble", p:["Diguillín","Itata","Punilla"]},
+  {n:"Biobío", p:["Arauco","Biobío","Concepción"]},
+  {n:"La Araucanía", p:["Cautín","Malleco"]},
+  {n:"Los Ríos", p:["Ranco","Valdivia"]},
+  {n:"Los Lagos", p:["Chiloé","Llanquihue","Osorno","Palena"]},
+  {n:"Aysén", p:["Aysén","Capitán Prat","Coyhaique","General Carrera"]},
+  {n:"Magallanes y Antártica Chilena", p:["Antártica Chilena","Magallanes","Tierra del Fuego","Última Esperanza"]},
+  {n:"Fuera de Chile", p:[]}
+];
+function regionPorNombre(nom){ return nom ? (REGIONES_CL.filter(function(r){ return r.n===nom; })[0] || null) : null; }
+function textoZona(region, prov){ return [region, prov].filter(Boolean).join(" · "); }
+function llenarSelectRegion(sel, valor){
+  sel.innerHTML = '<option value="">(sin región)</option>'+REGIONES_CL.map(function(r){ return '<option value="'+escapeHtml(r.n)+'">'+escapeHtml(r.n)+'</option>'; }).join("");
+  sel.value = regionPorNombre(valor) ? valor : "";
+}
+/* llena las provincias de la región elegida; devuelve cuántas hay (0 = no hay nada que elegir) */
+function llenarSelectProvincia(sel, region, valor){
+  var r = regionPorNombre(region), ps = r ? r.p : [];
+  sel.innerHTML = '<option value="">(sin provincia)</option>'+ps.map(function(p){ return '<option value="'+escapeHtml(p)+'">'+escapeHtml(p)+'</option>'; }).join("");
+  sel.value = ps.indexOf(valor) >= 0 ? valor : "";
+  return ps.length;
+}
+/* pareja región + provincia: rellena ambos, muestra u oculta la fila de provincia y avisa de cada cambio */
+function montarZona(selR, selP, filaP, region, prov, alCambiar){
+  llenarSelectRegion(selR, region);
+  filaP.style.display = llenarSelectProvincia(selP, selR.value, prov) ? "" : "none";
+}
+function enlazarZona(selR, selP, filaP, alCambiar){
+  selR.addEventListener("change", function(){
+    filaP.style.display = llenarSelectProvincia(selP, selR.value, "") ? "" : "none";
+    alCambiar(selR.value, "");
+  });
+  selP.addEventListener("change", function(){ alCambiar(selR.value, selP.value); });
+}
 var KEY_CARPETAS = "libretacampo_carpetasviaje_v1", KEY_FICHAS = "libretacampo_fichasviaje_v1";
 var CARPETAS_BASE = [
   {id:"c_contactos", nombre:"Contactos", ic:"👤"}, {id:"c_direcciones", nombre:"Direcciones y lugares", ic:"📍"},
@@ -7369,7 +7427,7 @@ var CARPETAS_BASE = [
   {id:"c_permisos", nombre:"Permisos y autoridades", ic:"📄"}, {id:"c_acceso", nombre:"Accesos, rutas y estado del camino", ic:"🛣"},
   {id:"c_otros", nombre:"Otros", ic:"📌"}
 ];
-state.carpetasViaje = []; state.carpBuscar = ""; state.carpZona = ""; state.carpetasVolverA = "lista"; state.carpSel = {};
+state.carpetasViaje = []; state.carpBuscar = ""; state.carpRegion = ""; state.carpProv = ""; state.carpetasVolverA = "lista"; state.carpSel = {};
 state.carpOrden = "recientes";   // v2.108: orden de las notas dentro de cada carpeta
 state.carpModo = "alfa";        // v2.109: orden de las carpetas: alfa | uso | temas
 var KEY_CARP_MODO = "libretacampo_carpmodo_v1", KEY_TEMAS_CARP = "libretacampo_temascarp_v1";
@@ -7539,12 +7597,6 @@ function manejarSelectCarpeta(sel, conSin){
     });
   });
 }
-function zonasConocidas(){
-  var z = {};
-  state.notasViaje.forEach(function(n){ if(n.zona) z[n.zona] = true; });
-  state.sesiones.forEach(function(s){ if(s.zona) z[s.zona] = true; });
-  return Object.keys(z).sort(function(a,b){ return a.localeCompare(b, "es"); });
-}
 /* Migración v2.106: los «apuntes» de la v2.104/2.105 pasan a ser notas libres operativas */
 function migrarFichasViaje(){
   var raw = null; try{ raw = localStorage.getItem(KEY_FICHAS); }catch(e){}
@@ -7571,13 +7623,13 @@ function notasOperativasTodas(){
     if(!n.operativa) return;
     var v = viajePorId(n.viajeId);
     out.push({k:"nv", id:n.id, titulo:n.titulo || resumenTituloNota(n.texto) || "Nota", texto:textoLimpioNota(n.texto), fecha:n.fecha||"", hora:n.hora||"",
-      carpetaId:n.carpetaId||"", zona:n.zona||"", origen:v ? "🧭 Proyecto "+v.nombre : "📌 Suelta", nFotos:(n.fotos||[]).length});
+      carpetaId:n.carpetaId||"", zona:n.zona||"", region:n.region||"", provincia:n.provincia||"", origen:v ? "🧭 Proyecto "+v.nombre : "📌 Suelta", nFotos:(n.fotos||[]).length});
   });
   state.registros.forEach(function(r){
     if(r.tipo!=="nota" || r.notaSubtipo!=="operativo") return;
     var s = sesionPorId(r.sesionId);
     out.push({k:"reg", id:r.id, titulo:r.notaTitulo || r.codigo || resumenTituloNota(r.notas) || "Nota", texto:textoLimpioNota(r.notas), fecha:r.fecha||"", hora:r.hora||"",
-      carpetaId:r.notaCarpetaId||"", zona:(s && s.zona) || "", origen:s ? iconoSesion(s.id)+" "+nombreSesionMostrar(s) : "Sesión", nFotos:(r.fotos||[]).length});
+      carpetaId:r.notaCarpetaId||"", zona:"", region:r.notaRegion||"", provincia:r.notaProvincia||"", origen:s ? iconoSesion(s.id)+" "+nombreSesionMostrar(s) : "Sesión", nFotos:(r.fotos||[]).length});
   });
   out.sort(function(a,b){ return (b.fecha+b.hora).localeCompare(a.fecha+a.hora); });
   return out;
@@ -7586,28 +7638,42 @@ function carpetaEfectiva(x){ return carpetaPorId(x.carpetaId) ? x.carpetaId : ""
 function filtrarNotasCarp(l){
   var q = normalizarTextoComparar(state.carpBuscar || "");
   return l.filter(function(x){
-    if(state.carpZona && x.zona !== state.carpZona) return false;
+    if(state.carpRegion === "__sin__"){ if(x.region) return false; }
+    else if(state.carpRegion){ if(x.region !== state.carpRegion) return false; if(state.carpProv && x.provincia !== state.carpProv) return false; }
     if(!q) return true;
     var c = carpetaPorId(x.carpetaId);
-    return normalizarTextoComparar([x.titulo, x.texto, x.zona, x.origen, c && c.nombre].join(" ")).indexOf(q) >= 0;
+    return normalizarTextoComparar([x.titulo, x.texto, x.zona, x.region, x.provincia, x.origen, c && c.nombre].join(" ")).indexOf(q) >= 0;
   });
 }
+/* región y provincia si existen; si no, la zona de texto libre anotada antes de la v2.111 */
+function textoZonaNota(x){ return x.region ? textoZona(x.region, x.provincia) : (x.zona || ""); }
 function htmlItemCarp(x, mostrarCarpeta){
   var c = carpetaPorId(x.carpetaId);
   return '<div class="ficha-carp" data-k="'+x.k+'" data-id="'+x.id+'">'+
     '<div class="fc-cab"><label class="fc-sel"><input type="checkbox" class="fc-chk" data-id="'+x.id+'"'+(state.carpSel[x.id]?' checked':'')+'></label>'+
     '<span class="fc-tit fc-abrir">'+escapeHtml(x.titulo)+'</span></div>'+
-    '<div class="fc-chips fc-abrir"><span class="bit-badge">'+escapeHtml(x.origen)+'</span>'+(x.zona ? '<span class="bit-badge fc-zona">📍 '+escapeHtml(x.zona)+'</span>' : '')+
+    '<div class="fc-chips fc-abrir"><span class="bit-badge">'+escapeHtml(x.origen)+'</span>'+(textoZonaNota(x) ? '<span class="bit-badge fc-zona">📍 '+escapeHtml(textoZonaNota(x))+'</span>' : '')+
       (mostrarCarpeta && c ? '<span class="bit-badge">'+c.ic+' '+escapeHtml(c.nombre)+'</span>' : '')+'</div></div>';
 }
 function renderCarpetas(){
-  var todas = notasOperativasTodas(), lista = ordenarNotasCarp(filtrarNotasCarp(todas)), busca = !!(state.carpBuscar||"").trim() || !!state.carpZona;
+  var todas = notasOperativasTodas(), lista = ordenarNotasCarp(filtrarNotasCarp(todas)), busca = !!(state.carpBuscar||"").trim() || !!state.carpRegion;
   var cont = document.getElementById("carp-lista");
   document.getElementById("carp-modo").value = state.carpModo;
   document.getElementById("carp-organizar").style.display = state.carpModo==="temas" ? "" : "none";
-  var zs = {}; todas.forEach(function(x){ if(x.zona) zs[x.zona] = true; });
-  var sz = document.getElementById("carp-zona");
-  sz.innerHTML = '<option value="">Todas las zonas</option>'+Object.keys(zs).sort(function(a,b){ return a.localeCompare(b,"es"); }).map(function(z){ return '<option value="'+escapeHtml(z)+'"'+(z===state.carpZona?' selected':'')+'>'+escapeHtml(z)+'</option>'; }).join("");
+  var rs = {}, hayAjeno = false; todas.forEach(function(x){ if(x.region) rs[x.region] = true; else hayAjeno = true; });
+  var regsEnNotas = REGIONES_CL.filter(function(r){ return rs[r.n]; }).map(function(r){ return r.n; });
+  if(state.carpRegion && state.carpRegion !== "__sin__" && regsEnNotas.indexOf(state.carpRegion) < 0) state.carpRegion = "";
+  if(state.carpRegion === "__sin__" && !hayAjeno) state.carpRegion = "";
+  var sr = document.getElementById("carp-region");
+  sr.innerHTML = '<option value="">Todas las regiones</option>'+regsEnNotas.map(function(r){ return '<option value="'+escapeHtml(r)+'">'+escapeHtml(r)+'</option>'; }).join("")+(hayAjeno && regsEnNotas.length ? '<option value="__sin__">Sin región</option>' : '');
+  sr.value = state.carpRegion;
+  var ps = {}; if(state.carpRegion && state.carpRegion !== "__sin__") todas.forEach(function(x){ if(x.region === state.carpRegion && x.provincia) ps[x.provincia] = true; });
+  var provs = Object.keys(ps).sort(function(a,b){ return a.localeCompare(b,"es"); });
+  if(state.carpProv && !ps[state.carpProv]) state.carpProv = "";
+  var sp = document.getElementById("carp-prov");
+  sp.innerHTML = '<option value="">Todas las provincias</option>'+provs.map(function(p){ return '<option value="'+escapeHtml(p)+'">'+escapeHtml(p)+'</option>'; }).join("");
+  sp.value = state.carpProv;
+  document.getElementById("carp-prov-fila").style.display = provs.length ? "flex" : "none";
   var sinCl = todas.filter(function(x){ return !carpetaEfectiva(x); }).length;
   document.getElementById("carp-sub").textContent = todas.length+(todas.length===1?" nota operativa":" notas operativas")+(sinCl ? " · "+sinCl+" sin clasificar" : "")+(busca ? " · "+lista.length+" coinciden" : "");
   var html = "";
@@ -7646,7 +7712,8 @@ function actualizarBarraMover(){
 document.getElementById("carp-buscar").addEventListener("input", function(){ state.carpBuscar = this.value; renderCarpetas(); });
 document.getElementById("carp-orden").value = state.carpOrden;
 document.getElementById("carp-orden").addEventListener("change", function(){ state.carpOrden = this.value; setLS(KEY_CARP_ORDEN, this.value); renderCarpetas(); });
-document.getElementById("carp-zona").addEventListener("change", function(){ state.carpZona = this.value; renderCarpetas(); });
+document.getElementById("carp-region").addEventListener("change", function(){ state.carpRegion = this.value; state.carpProv = ""; renderCarpetas(); });
+document.getElementById("carp-prov").addEventListener("change", function(){ state.carpProv = this.value; renderCarpetas(); });
 document.getElementById("carp-modo").addEventListener("change", function(){ state.carpModo = this.value; setLS(KEY_CARP_MODO, this.value); renderCarpetas(); });
 document.getElementById("carp-organizar").addEventListener("click", function(){ if(bloqueadoPorVisor()) return; renderOrganizarCarp(); document.getElementById("modal-org-carp").classList.add("on"); });
 /* v2.109: organizar temas y carpetas (crear, renombrar, quitar y subir o bajar temas; asignar carpetas a un tema y subirlas o bajarlas dentro de él) */
@@ -7725,7 +7792,7 @@ function abrirNotaConsulta(id){
   document.getElementById("nc-titulo").textContent = "📝 " + (n.titulo || resumenTituloNota(n.texto) || "Nota");
   var chips = ['<span class="bit-badge">'+(v ? '🧭 Proyecto '+escapeHtml(v.nombre) : '📌 Suelta')+'</span>'];
   chips.push('<span class="bit-badge">'+(n.operativa ? (c ? c.ic+' '+escapeHtml(c.nombre) : '📥 Sin clasificar') : '📖 Narrativa')+'</span>');
-  if(n.zona) chips.push('<span class="bit-badge fc-zona">📍 '+escapeHtml(n.zona)+'</span>');
+  var zc = textoZonaNota(n); if(zc) chips.push('<span class="bit-badge fc-zona">📍 '+escapeHtml(zc)+'</span>');
   if(n.fecha) chips.push('<span class="bit-badge">'+escapeHtml(fechaCortaDMA(n.fecha))+(n.hora ? ' · '+escapeHtml(n.hora) : '')+'</span>');
   document.getElementById("nc-chips").innerHTML = chips.join("");
   document.getElementById("nc-texto").innerHTML = formatearNotasHtml(n.texto, {nv:n.id}) || '<div class="vacio">Esta nota no tiene texto.</div>';
@@ -8185,7 +8252,7 @@ function iniciarNuevoRegistro(){
     areaLargo:"", areaAncho:"", areaRadio:"", obsInicio:null, obsTermino:null, obsTrackingActivo:false,
     obsAcumuladoMs:0, obsPausado:false, trackPuntos:[],
     especieMedida:especieMedidaDefault, medConSexo:medSexoDefault, medConLocalidad:medLocDefault, medConHabitat:medHabDefault, estructuras:estructurasDefault, individuos:[],
-    notaSubtipo:"narrativo", notaTitulo:"", notaCarpetaId:"", tejidoConservado:false, compuesta:false, componentes:[],
+    notaSubtipo:"narrativo", notaTitulo:"", notaCarpetaId:"", notaRegion:"", notaProvincia:"", tejidoConservado:false, compuesta:false, componentes:[],
     fotos: [], videos: [], especies: [], _editando:false, _viendo:false
   };
   guardarDraft();
@@ -8364,7 +8431,8 @@ function sincronizarDraftDesdeFormulario(){
   d.localidadEspecifica =d.tipo==="medicion" ? "" : document.getElementById("f-localidad-especifica").value.trim();
   d.estacion = d.tipo==="medicion" ? "" : document.getElementById("f-estacion").value.trim();
   d.notaTitulo = document.getElementById("f-nota-titulo").value.trim();
-  if(d.tipo==="nota"){ var cn = document.getElementById("f-nota-carpeta").value; d.notaCarpetaId = (d.notaSubtipo==="operativo" && cn && cn!=="__nueva__") ? cn : ""; }
+  if(d.tipo==="nota"){ var cn = document.getElementById("f-nota-carpeta").value; d.notaCarpetaId = (d.notaSubtipo==="operativo" && cn && cn!=="__nueva__") ? cn : "";
+    var nr = document.getElementById("f-nota-region").value; d.notaRegion = (d.notaSubtipo==="operativo") ? nr : ""; d.notaProvincia = (d.notaRegion ? document.getElementById("f-nota-provincia").value : ""); }
   d.colector = obtenerColectorSeleccionado();
   if(d.tipo==="medicion"){
     d.especieMedida = document.getElementById("f-especie-medida").value.trim();
@@ -9793,7 +9861,13 @@ function actualizarBotonesNotaSubtipo(){
   var oper = d.tipo==="nota" && d.notaSubtipo==="operativo";
   document.getElementById("nota-carpeta-wrap").style.display = oper ? "" : "none";
   llenarSelectCarpetas(document.getElementById("f-nota-carpeta"), d.notaCarpetaId || "");
+  document.getElementById("nota-zona-wrap").style.display = oper ? "" : "none";
+  montarZona(document.getElementById("f-nota-region"), document.getElementById("f-nota-provincia"), document.getElementById("f-nota-prov-wrap"), d.notaRegion || "", d.notaProvincia || "");
 }
+enlazarZona(document.getElementById("f-nota-region"), document.getElementById("f-nota-provincia"), document.getElementById("f-nota-prov-wrap"), function(r, p){
+  if(!state.draft) return;
+  state.draft.notaRegion = r; state.draft.notaProvincia = p; guardarDraft();
+});
 manejarSelectCarpeta(document.getElementById("f-nota-carpeta"), false);
 document.getElementById("f-nota-carpeta").addEventListener("change", function(){
   if(!state.draft || this.value==="__nueva__") return;
@@ -9812,7 +9886,7 @@ document.getElementById("f-nota-con-codigo").addEventListener("change", function
 document.getElementById("f-nota-operativa").addEventListener("change", function(){
   if(!state.draft) return;
   state.draft.notaSubtipo = this.checked ? "operativo" : "narrativo";
-  if(!this.checked) state.draft.notaCarpetaId = "";
+  if(!this.checked){ state.draft.notaCarpetaId = ""; state.draft.notaRegion = ""; state.draft.notaProvincia = ""; }
   actualizarBotonesNotaSubtipo();
   guardarDraft();
 });
@@ -12502,7 +12576,7 @@ function eliminarSesionConRegistrosPaso2(id, dirCarpeta, rutasLocales){
   regsConservados.forEach(function(r){
     var ts = new Date(r.fecha ? r.fecha+"T"+(r.hora||"00:00") : Date.now());
     state.notasViaje.push({id:"nv"+uid(), viajeId:null, creado:new Date().toISOString(), fecha:r.fecha||fechaLocalISO(ts), hora:r.hora||"", titulo:r.notaTitulo||r.codigo||"",
-      texto:(r.notas||"")+"\n\n(Desde "+[r.codigo, nombre].filter(Boolean).join(" · ")+")", operativa:true, carpetaId:r.notaCarpetaId||"", zona:s.zona||"", fotos:(r.fotos||[]).map(function(f){ return {id:f.id, nombre:f.nombre, comentario:f.comentario}; })});
+      texto:(r.notas||"")+"\n\n(Desde "+[r.codigo, nombre].filter(Boolean).join(" · ")+")", operativa:true, carpetaId:r.notaCarpetaId||"", zona:s.zona||"", region:r.notaRegion||"", provincia:r.notaProvincia||"", fotos:(r.fotos||[]).map(function(f){ return {id:f.id, nombre:f.nombre, comentario:f.comentario}; })});
   });
   if(regsConservados.length) guardarNotasViaje();
   regs.forEach(function(r){ if(regsConservados.indexOf(r)>=0) return; (r.fotos || []).concat(r.videos || []).forEach(function(f){ if(f && f.id) borrarFotoDB(f.id); }); });
